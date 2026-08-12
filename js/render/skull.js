@@ -28,16 +28,19 @@ export function makeSkull({ scale = 1 } = {}) {
   let talkUntil = 0, mood = 0, raf = 0;
 
   // --- the drawing, in luminance only ---
+  // Morte is not a horror skull. He is a wide, cheerful, slightly squashed
+  // cranium with real bulging EYES in the sockets and an enormous grin, and the
+  // eyes are the entire character: they widen, they slide sideways, they judge.
   function paint(t) {
     const talking = t < talkUntil;
-    const bob = Math.sin(t / 900) * 1.6;
-    const tilt = Math.sin(t / 1400) * 0.045;
-    // the jaw hangs, and works when he talks
-    const jaw = talking ? 2.2 + Math.abs(Math.sin(t / 90)) * 3.4 : 1.0;
-    // sockets breathe slowly, and burn when he speaks
-    const glow = talking
-      ? 0.86 + 0.14 * Math.sin(t / 70)
-      : 0.62 + 0.16 * Math.sin(t / 1100);
+    const bob = Math.sin(t / 900) * 1.8;
+    const tilt = Math.sin(t / 1400) * 0.05;
+    // the jaw is always a little open -- he is always about to say something
+    const jaw = talking ? 5.5 + Math.abs(Math.sin(t / 95)) * 5.5 : 3.0 + Math.sin(t / 1700) * 0.8;
+    // the eyes wander when idle and lock forward when he speaks
+    const px = talking ? Math.sin(t / 120) * 0.8 : Math.sin(t / 2300) * 2.4;
+    const py = talking ? -0.4 : Math.sin(t / 3100) * 1.5;
+    const wide = talking ? 1.12 : 1.0;
 
     bx.clearRect(0, 0, W, H);
     bx.save();
@@ -46,74 +49,94 @@ export function makeSkull({ scale = 1 } = {}) {
     bx.translate(-W / 2, -H / 2);
 
     // bone, lit from the upper left
-    const g = bx.createRadialGradient(22, 16, 2, 34, 44, 54);
+    const g = bx.createRadialGradient(20, 12, 2, 34, 40, 56);
     g.addColorStop(0, "#ffffff");
-    g.addColorStop(0.45, "#b9b9b9");
-    g.addColorStop(1, "#3a3a3a");
+    g.addColorStop(0.42, "#c2c2c2");
+    g.addColorStop(1, "#454545");
 
-    // --- mandible first, so the cranium overlaps it ---
+    // --- mandible: hinged at the back, swings down and forward ---
     bx.fillStyle = g;
     bx.beginPath();
-    bx.moveTo(15, 54 + jaw * 0.2);
-    bx.lineTo(18, 70 + jaw);
-    bx.quadraticCurveTo(36, 82 + jaw * 1.5, 54, 70 + jaw);
-    bx.lineTo(57, 54 + jaw * 0.2);
+    bx.moveTo(14, 52);
+    bx.lineTo(16, 62 + jaw);
+    bx.quadraticCurveTo(36, 74 + jaw * 1.35, 56, 62 + jaw);
+    bx.lineTo(58, 52);
+    bx.quadraticCurveTo(36, 58 + jaw * 0.3, 14, 52);
+    bx.closePath();
+    bx.fill();
+    // the dark of the open mouth, behind the lower teeth
+    bx.fillStyle = "#0a0a0a";
+    bx.beginPath();
+    bx.moveTo(18, 52); bx.quadraticCurveTo(36, 56 + jaw * 0.5, 54, 52);
+    bx.quadraticCurveTo(36, 56 + jaw * 0.9, 18, 52);
+    bx.closePath(); bx.fill();
+    bx.fillRect(18, 50, 36, 3 + jaw * 0.55);
+    // big square lower teeth
+    bx.fillStyle = "#d8d8d8";
+    for (let i = 0; i < 6; i++) bx.fillRect(20.5 + i * 5.4, 51 + jaw * 0.62, 4.2, 4.4);
+
+    // --- cranium: wide, domed, a bit squashed ---
+    bx.fillStyle = g;
+    bx.beginPath();
+    bx.moveTo(36, 3);
+    bx.bezierCurveTo(58, 3, 67, 16, 67, 30);
+    bx.bezierCurveTo(67, 40, 62, 45, 59, 52);
+    bx.lineTo(13, 52);
+    bx.bezierCurveTo(10, 45, 5, 40, 5, 30);
+    bx.bezierCurveTo(5, 16, 14, 3, 36, 3);
     bx.closePath();
     bx.fill();
 
-    // lower teeth
-    bx.fillStyle = "#101010";
-    for (let i = 0; i < 5; i++) bx.fillRect(24 + i * 5.2, 57 + jaw * 0.55, 1.8, 4);
-
-    // --- cranium ---
-    bx.fillStyle = g;
-    bx.beginPath();
-    bx.moveTo(36, 4);
-    bx.bezierCurveTo(56, 4, 64, 18, 64, 33);
-    bx.bezierCurveTo(64, 43, 60, 48, 58, 56);
-    bx.lineTo(14, 56);
-    bx.bezierCurveTo(12, 48, 8, 43, 8, 33);
-    bx.bezierCurveTo(8, 22, 14, 11, 22, 7);
-    bx.closePath();
-    bx.fill();
-
-    // the chip he never explains: a bite taken out of the upper left
+    // the chip he never explains
     bx.globalCompositeOperation = "destination-out";
     bx.beginPath();
-    bx.moveTo(13, 16); bx.lineTo(24, 9); bx.lineTo(19, 22);
+    bx.moveTo(9, 20); bx.lineTo(20, 7); bx.lineTo(17, 24);
     bx.closePath(); bx.fill();
     bx.globalCompositeOperation = "source-over";
 
-    // cheek hollows, cut in with shadow rather than drawn with a line
-    bx.fillStyle = "rgba(0,0,0,0.42)";
-    bx.beginPath(); bx.moveTo(9, 38); bx.quadraticCurveTo(16, 48, 24, 50);
-    bx.lineTo(21, 56); bx.quadraticCurveTo(10, 50, 8, 42); bx.closePath(); bx.fill();
-    bx.beginPath(); bx.moveTo(63, 38); bx.quadraticCurveTo(56, 48, 48, 50);
-    bx.lineTo(51, 56); bx.quadraticCurveTo(62, 50, 64, 42); bx.closePath(); bx.fill();
+    // cheekbones, cut with shadow
+    bx.fillStyle = "rgba(0,0,0,0.4)";
+    bx.beginPath(); bx.moveTo(6, 34); bx.quadraticCurveTo(13, 46, 22, 48);
+    bx.lineTo(20, 52); bx.quadraticCurveTo(7, 46, 5, 38); bx.closePath(); bx.fill();
+    bx.beginPath(); bx.moveTo(66, 34); bx.quadraticCurveTo(59, 46, 50, 48);
+    bx.lineTo(52, 52); bx.quadraticCurveTo(65, 46, 67, 38); bx.closePath(); bx.fill();
 
-    // orbits: wells first
-    bx.fillStyle = "#080808";
-    bx.beginPath(); bx.ellipse(24, 33, 9.5, 10.5, 0, 0, 7); bx.fill();
-    bx.beginPath(); bx.ellipse(48, 33, 9.5, 10.5, 0, 0, 7); bx.fill();
+    // --- the eyes. Sockets, then eyeballs sitting proud of them. ---
+    for (const [cx, sx] of [[23, -1], [49, 1]]) {
+      bx.fillStyle = "#0a0a0a";
+      bx.beginPath(); bx.ellipse(cx, 30, 11, 11.5, 0, 0, 7); bx.fill();
 
-    // then the light that lives in them
-    for (const cx of [24, 48]) {
-      const sg = bx.createRadialGradient(cx, 33, 0.5, cx, 33, 10);
-      sg.addColorStop(0, `rgba(255,255,255,${glow})`);
-      sg.addColorStop(0.4, `rgba(200,200,200,${glow * 0.34})`);
-      sg.addColorStop(1, "rgba(0,0,0,0)");
-      bx.fillStyle = sg;
-      bx.beginPath(); bx.ellipse(cx, 33, 9.5, 10.5, 0, 0, 7); bx.fill();
+      // the eyeball itself, lit from the same upper left
+      const eg = bx.createRadialGradient(cx - 3, 26, 0.5, cx, 30, 11);
+      eg.addColorStop(0, "#ffffff");
+      eg.addColorStop(0.55, "#dedede");
+      eg.addColorStop(1, "#8a8a8a");
+      bx.fillStyle = eg;
+      bx.beginPath(); bx.ellipse(cx + px * 0.25, 30 + py * 0.25, 8.6 * wide, 9.2 * wide, 0, 0, 7); bx.fill();
+
+      // pupil, and the glint that makes it alive
+      bx.fillStyle = "#080808";
+      bx.beginPath(); bx.ellipse(cx + px, 30 + py, 3.4, 3.7, 0, 0, 7); bx.fill();
+      bx.fillStyle = "rgba(255,255,255,0.95)";
+      bx.beginPath(); bx.ellipse(cx + px - 1.5, 30 + py - 1.6, 1.15, 1.15, 0, 0, 7); bx.fill();
+
+      // a lid of bone over the top, so the eye reads as set INTO the skull
+      bx.fillStyle = "rgba(0,0,0,0.34)";
+      bx.beginPath(); bx.ellipse(cx, 22.5, 11, 4.5, 0, 0, 7); bx.fill();
+      void sx;
     }
 
-    // nasal aperture
-    bx.fillStyle = "#080808";
+    // nasal aperture: small, high, a lopsided heart
+    bx.fillStyle = "#0a0a0a";
     bx.beginPath();
-    bx.moveTo(36, 40); bx.lineTo(30, 52); bx.quadraticCurveTo(36, 55, 42, 52);
+    bx.moveTo(36, 36); bx.lineTo(31.5, 46); bx.quadraticCurveTo(36, 48.5, 40.5, 46);
     bx.closePath(); bx.fill();
 
-    // upper teeth, cut into the maxilla
-    for (let i = 0; i < 6; i++) bx.fillRect(21 + i * 5.2, 50, 1.9, 6);
+    // big square upper teeth, the grin's top row
+    bx.fillStyle = "#e2e2e2";
+    for (let i = 0; i < 6; i++) bx.fillRect(20.5 + i * 5.4, 45.5, 4.2, 5.2);
+    bx.fillStyle = "rgba(0,0,0,0.55)";
+    for (let i = 1; i < 6; i++) bx.fillRect(20.2 + i * 5.4, 45.5, 0.7, 5.2);
 
     bx.restore();
   }
