@@ -11,6 +11,8 @@ import {
   randomFrom,
 } from "./incarnation.js";
 import { loadLineage, saveLineage, recordLife, tattoos, exportLineage, resetLineage } from "./lineage.js";
+import { createRenderer } from "./render/scene.js";
+import { makeSkull } from "./render/skull.js";
 
 let CONFIG;
 try {
@@ -21,6 +23,13 @@ try {
 
 const $ = (id) => document.getElementById(id);
 const log = $("log");
+
+// The renderer is told about rooms, beats and mood, and nothing else. If it
+// ever needs more than that, the loop is leaking and the loop is what to fix.
+const stage = createRenderer($("stage"));
+const skull = makeSkull({ scale: 0.5 });
+$("skull-mount").appendChild(skull);
+let lastRoom = null, lastGate = null;
 
 let lineage = loadLineage();
 let life = null;
@@ -39,7 +48,27 @@ function addEntry(kind, text) {
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
   transcript.push({ kind, text });
+  stage.beat(kind);
   return div;
+}
+
+// The only place the renderer is driven. Room changes cut; the gate opening
+// counts as a change because the light through it does.
+function syncStage(force = false) {
+  if (!life) return;
+  const gate = life.state.gateUnlocked;
+  if (force || life.room !== lastRoom || gate !== lastGate) {
+    lastRoom = life.room;
+    lastGate = gate;
+    stage.enter(life.room, {
+      life: lineage.lives.length + 1,
+      turnsLeft: life.turnsLeft,
+      gateUnlocked: gate,
+    });
+  }
+  // the grey closes in over the last third of a life, not all at once at the end
+  const frac = life.turnsLeft / (CONFIG.turnsPerLife || 25);
+  stage.setMood(life.over ? 1 : Math.max(0, 1 - frac * 3));
 }
 
 function retractEntry(div) {
@@ -102,6 +131,8 @@ function beginLife(choice) {
   addEntry("world", wake);
   pendingWorld = wake;
   addEntry("hint", "You are the skull. You remember every life. It remembers nothing. Speak first, or let it flounder.");
+  lastRoom = null;
+  syncStage(true);
   setMode("player");
 }
 
@@ -110,6 +141,7 @@ async function playerTurn(line) {
   let morteDiv = null;
   if (line) {
     morteDiv = addEntry("morte", "☠ " + line);
+    skull.talk(Math.min(4000, 700 + line.length * 45));
     parts.push(`The skull says: «${line}»`);
   }
   messages.push({ role: "user", content: parts.join("\n\n") });
@@ -134,6 +166,7 @@ async function playerTurn(line) {
   addEntry("world", text);
   pendingWorld = text;
   renderStatus();
+  syncStage();
 
   if (life.over) {
     setMode("death-words");
@@ -147,6 +180,7 @@ async function deathTurn(lastWords) {
   let morteDiv = null;
   if (lastWords) {
     morteDiv = addEntry("morte", "☠ " + lastWords);
+    skull.talk(Math.min(4000, 700 + lastWords.length * 45));
     parts.push(`The skull says, quietly: «${lastWords}»`);
   }
   parts.push(life.deathPrompt(CONFIG.tattooBudget));
@@ -168,6 +202,7 @@ async function deathTurn(lastWords) {
 }
 
 async function finishLife(reply) {
+  stage.setMood(1);   // the grey has arrived and does not lift again this life
   let ink = (reply || "").trim().replace(/^["'«»\s]+|["'«»\s]+$/g, "");
   if (/^SAY:|^DO:/im.test(ink)) ink = ink.replace(/^(SAY|DO):\s*/gim, "").trim();
   ink = ink.slice(0, CONFIG.tattooBudget).trim();
@@ -290,3 +325,5 @@ $("brief-text").textContent = MORTE_BRIEF;
 renderSkin();
 renderStatus();
 setMode("idle");
+// open on the room rather than on black, so the start screen is already the place
+stage.enter("prep", { life: lineage.lives.length + 1, gateUnlocked: false });

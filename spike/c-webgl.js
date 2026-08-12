@@ -10,6 +10,16 @@ import * as THREE from "../vendor/three.module.min.js";
 
 const PAL = ["#0a0908", "#26221c", "#605845", "#b2a482", "#e8d096"];
 
+// Deliberately NOT THREE.Color: colour management would read these as sRGB and
+// convert them to linear, and since the post pass writes gl_FragColor straight
+// out with no re-encoding, four of the five tones would arrive at the screen
+// crushed to black. These are literal screen values, so they stay literal.
+const palVec = (hex) => new THREE.Vector3(
+  parseInt(hex.slice(1, 3), 16) / 255,
+  parseInt(hex.slice(3, 5), 16) / 255,
+  parseInt(hex.slice(5, 7), 16) / 255
+);
+
 const DITHER_FRAG = /* glsl */ `
   uniform sampler2D tDiffuse;
   uniform vec2 uRes;
@@ -21,9 +31,10 @@ const DITHER_FRAG = /* glsl */ `
   float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
   void main() {
-    vec3 src = texture2D(tDiffuse, vUv).rgb;
+    // the render target holds linear light; step it into display space first,
+    // or the perceptual middle of the image collapses into the darkest tone
+    vec3 src = pow(texture2D(tDiffuse, vUv).rgb, vec3(0.4545));
     float lum = dot(src, vec3(0.31, 0.55, 0.14));
-    lum = pow(lum, 0.85);
 
     float d = (bayer4(vUv * uRes) - 0.5) * 0.30;
     float i = floor(clamp(lum + d, 0.0, 1.0) * 4.0 + 0.5);
@@ -45,7 +56,23 @@ export function render(mount) {
   wrap.className = "scene-canvas-wrap";
   mount.appendChild(wrap);
 
+  // self-report: a black rectangle is indistinguishable from a hundred
+  // different failures, so the panel says what it thinks it is doing
+  const diag = document.createElement("div");
+  diag.className = "baking";
+  diag.textContent = "starting WebGL…";
+  wrap.appendChild(diag);
+
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power" });
+  renderer.debug.onShaderError = (gl, prog, vs, fs) => {
+    const log = gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || "unknown";
+    diag.textContent = "SHADER FAILED: " + log.slice(0, 200);
+    diag.style.color = "#b0483f";
+  };
+  renderer.domElement.addEventListener("webglcontextlost", () => {
+    diag.textContent = "WebGL context lost";
+    diag.style.color = "#b0483f";
+  });
   renderer.setPixelRatio(1);
   wrap.appendChild(renderer.domElement);
   renderer.domElement.className = "scene-canvas";
@@ -56,6 +83,9 @@ export function render(mount) {
 
   const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 60);
   camera.position.set(0, 1.62, 0.6);
+  // three's cameras look down -Z; the room is built along +Z, so it must be
+  // aimed explicitly or it stares into the void behind the slab
+  camera.lookAt(0, 1.45, 12);
 
   const stone = new THREE.MeshLambertMaterial({ color: "#6b6250", flatShading: true });
   const slabMat = new THREE.MeshLambertMaterial({ color: "#8a8070", flatShading: true });
@@ -103,16 +133,19 @@ export function render(mount) {
 
   // --- light: three candles that gutter, one cold doorway ---
   scene.add(new THREE.AmbientLight("#2a2620", 1.1));
+  // intensities are candela with decay 2, so they fall off as 1/d^2 --
+  // generous numbers here read as ordinary candlelight a few metres away
+  const BASE = [15, 13, 9];
   const candles = [
-    new THREE.PointLight("#ffb968", 9, 13, 2),
-    new THREE.PointLight("#ffb968", 8, 12, 2),
-    new THREE.PointLight("#ffb968", 6, 11, 2),
+    new THREE.PointLight("#ffb968", BASE[0], 14, 2),
+    new THREE.PointLight("#ffb968", BASE[1], 13, 2),
+    new THREE.PointLight("#ffb968", BASE[2], 12, 2),
   ];
   candles[0].position.set(-3.4, 2.5, 5.4);
   candles[1].position.set(3.4, 2.5, 8.2);
   candles[2].position.set(-3.4, 2.5, 12.6);
   candles.forEach((c) => scene.add(c));
-  const doorLight = new THREE.PointLight("#9fb4d8", 7, 16, 2);
+  const doorLight = new THREE.PointLight("#9fb4d8", 11, 18, 2);
   doorLight.position.set(0, 1.4, 17.4);
   scene.add(doorLight);
 
@@ -124,12 +157,14 @@ export function render(mount) {
     uniforms: {
       tDiffuse: { value: rt.texture },
       uRes: { value: new THREE.Vector2(1, 1) },
-      uPal: { value: PAL.map((c) => new THREE.Color(c)) },
+      uPal: { value: PAL.map(palVec) },
     },
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
     fragmentShader: DITHER_FRAG,
   });
-  postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+  const postMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
+  postMesh.frustumCulled = false;   // it ignores the camera matrices; don't let three cull it
+  postScene.add(postMesh);
 
   function resize() {
     const w = wrap.clientWidth, h = Math.round((w * 9) / 16);
@@ -144,22 +179,51 @@ export function render(mount) {
   const ro = new ResizeObserver(resize);
   ro.observe(wrap);
 
-  let raf = 0;
+  let raf = 0, frames = 0;
   const t0 = performance.now();
+  const probe = new Uint8Array(4 * 64);
+
+  // Read the 3D pass back before it reaches the dither. If this is black the
+  // fault is the scene; if this is lit and the canvas is black, the fault is
+  // the post shader. Two very different bugs, one measurement.
+  function diagnose() {
+    const w = rt.width, h = rt.height;
+    let mean = 0, peak = 0;
+    try {
+      renderer.readRenderTargetPixels(rt, Math.floor(w / 2) - 4, Math.floor(h / 2) - 4, 8, 8, probe);
+      for (let i = 0; i < probe.length; i += 4) {
+        const l = (probe[i] + probe[i + 1] + probe[i + 2]) / 3;
+        mean += l; peak = Math.max(peak, l);
+      }
+      mean /= probe.length / 4;
+    } catch (e) {
+      diag.textContent = "readback failed: " + e.message;
+      return;
+    }
+    diag.textContent =
+      `canvas ${renderer.domElement.width}x${renderer.domElement.height} · ` +
+      `3D pass ${rt.width}x${rt.height} mean ${mean.toFixed(0)}/255 peak ${peak}/255 · ` +
+      (mean < 2 ? "SCENE IS BLACK" : "scene is lit");
+    if (mean < 2) diag.style.color = "#b0483f";
+    else setTimeout(() => diag.classList.add("fade"), 2500);
+  }
+
   function loop() {
     const t = (performance.now() - t0) / 1000;
     // candle flame is two sines and a stutter; nothing periodic enough to notice
     candles.forEach((c, i) => {
-      c.intensity = (i === 0 ? 9 : i === 1 ? 8 : 6) *
+      c.intensity = BASE[i] *
         (0.74 + 0.2 * Math.sin(t * (2.3 + i * 0.7) + i) + 0.12 * Math.sin(t * (11 + i * 3)));
     });
-    // the camera never quite holds still; it is breathing, or you are
+    // the camera never quite holds still; it is breathing, or you are.
+    // drift the aim point rather than the rotation, so it keeps facing the room
     camera.position.x = Math.sin(t * 0.17) * 0.16;
     camera.position.y = 1.62 + Math.sin(t * 0.23) * 0.045;
-    camera.rotation.y = Math.sin(t * 0.11) * 0.022;
+    camera.lookAt(Math.sin(t * 0.11) * 0.55, 1.45 + Math.sin(t * 0.19) * 0.09, 12);
 
     renderer.setRenderTarget(rt);
     renderer.render(scene, camera);
+    if (++frames === 8) diagnose();
     renderer.setRenderTarget(null);
     renderer.render(postScene, postCam);
     raf = requestAnimationFrame(loop);

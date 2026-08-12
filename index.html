@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <div id="stage" aria-hidden="true"></div>
+
   <header>
     <h1>MORTUARY</h1>
     <div class="status">
@@ -43,7 +45,7 @@
     </div>
 
     <div id="morte-panel" class="hidden">
-      <span class="skull">☠</span>
+      <div id="skull-mount" aria-hidden="true"></div>
       <input id="morte-input" type="text" maxlength="500" autocomplete="off" />
       <button id="speak-btn">Speak</button>
       <button id="silent-btn">Stay silent</button>
