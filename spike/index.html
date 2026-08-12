@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MORTUARY — art direction spike</title>
+  <link rel="stylesheet" href="spike.css" />
+</head>
+<body>
+  <header>
+    <h1>MORTUARY <span>· art direction spike</span></h1>
+    <p class="lede">
+      Three programmatic directions, same room — the Preparation Room, where every life begins.
+      No generated images, no painted assets: all three are drawn by code.
+      Pick one and I'll build the other five rooms in it. The other two get deleted without ceremony.
+    </p>
+    <div class="toggles">
+      <label><input type="checkbox" id="show-text" checked /> game text over the art</label>
+      <label><input type="checkbox" id="show-skull" checked /> the skull</label>
+      <button id="talk-btn">make him talk</button>
+    </div>
+  </header>
+
+  <main id="panels"></main>
+
+  <footer>
+    <p>All three run at once on this page, so it is heavier here than in the game — which will only ever draw one.</p>
+  </footer>
+
+  <template id="panel-tpl">
+    <section class="panel">
+      <div class="panel-head">
+        <h2></h2>
+        <p class="desc"></p>
+      </div>
+      <div class="stage">
+        <div class="scene"></div>
+        <div class="text-layer">
+          <p class="world">You wake on a stone slab, cold, in the dark, with nothing. No name. No past.
+            You know words, you know what a mortuary is, you know how doors work — but of yourself: nothing at all.</p>
+          <p class="morte">☠ Easy. You've done this before. You just don't remember doing it.</p>
+        </div>
+        <div class="skull-mount"></div>
+      </div>
+      <p class="cost"></p>
+    </section>
+  </template>
+
+  <script type="module">
+    import { makeSkull } from "./skull.js";
+
+    const DIRECTIONS = [
+      {
+        id: "a", title: "A · Etched",
+        desc: "Hand-authored vector line-work in one-point perspective: an engraving from a book about a place that keeps careful records. Cross-hatched shadow, one candle-gold accent, parallax on the mouse.",
+        cost: "Zero dependencies · smallest payload · scales to any screen without blurring · the least 'game-like' of the three.",
+        mod: "./a-etched.js",
+      },
+      {
+        id: "b", title: "B · Dithered depth",
+        desc: "No assets whatsoever — the image is computed. The room is written as distance functions and raymarched once into a G-buffer; after that only the lighting is recomputed, so the candle flicker re-shades real geometry at full framerate.",
+        cost: "Zero dependencies · ~half a second to bake on load · fixed internal resolution (224×126) upscaled hard-edged · pure CPU, so phones will feel it.",
+        mod: "./b-dither.js",
+      },
+      {
+        id: "c", title: "C · Low-poly, dithered",
+        desc: "Actual 3D built from primitives — slabs are boxes, the doorway is a lintel, the shrouds are eight-segment spheres — lit by three guttering candles and a cold spill from the hall, then quantised through the same ordered dither.",
+        cost: "three.js, 687KB vendored · renders at 42% resolution and upscales · GPU does the work, so it is the smoothest on weak machines · the only one that could ever move the camera through a door.",
+        mod: "./c-webgl.js",
+      },
+    ];
+
+    const panels = document.getElementById("panels");
+    const tpl = document.getElementById("panel-tpl");
+    const skulls = [];
+
+    for (const d of DIRECTIONS) {
+      const node = tpl.content.cloneNode(true);
+      node.querySelector("h2").textContent = d.title;
+      node.querySelector(".desc").textContent = d.desc;
+      node.querySelector(".cost").textContent = d.cost;
+      const section = node.querySelector(".panel");
+      section.dataset.id = d.id;
+      const mount = node.querySelector(".scene");
+      const skullMount = node.querySelector(".skull-mount");
+      const skull = makeSkull({ scale: 1.15 });
+      skullMount.appendChild(skull);
+      skulls.push(skull);
+      panels.appendChild(node);
+
+      import(d.mod)
+        .then((m) => m.render(mount))
+        .catch((e) => {
+          mount.innerHTML = `<div class="broke">${d.title} failed to draw:<br>${e.message}</div>`;
+          console.error(d.id, e);
+        });
+    }
+
+    const body = document.body;
+    document.getElementById("show-text").onchange = (e) => body.classList.toggle("no-text", !e.target.checked);
+    document.getElementById("show-skull").onchange = (e) => body.classList.toggle("no-skull", !e.target.checked);
+    document.getElementById("talk-btn").onclick = () => skulls.forEach((s) => s.talk(2000));
+  </script>
+</body>
+</html>
