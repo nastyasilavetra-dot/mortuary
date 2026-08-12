@@ -35,8 +35,9 @@ export function makeSkull({ scale = 1 } = {}) {
     const talking = t < talkUntil;
     const bob = Math.sin(t / 900) * 1.8;
     const tilt = Math.sin(t / 1400) * 0.05;
-    // the jaw is always a little open -- he is always about to say something
-    const jaw = talking ? 5.5 + Math.abs(Math.sin(t / 95)) * 5.5 : 3.0 + Math.sin(t / 1700) * 0.8;
+    // the jaw hangs well clear of the upper teeth even at rest -- he is always
+    // about to say something, and a closed mouth reads as clenched
+    const jaw = talking ? 9.0 + Math.abs(Math.sin(t / 95)) * 7.0 : 6.5 + Math.sin(t / 1700) * 1.1;
     // the eyes wander when idle and lock forward when he speaks
     const px = talking ? Math.sin(t / 120) * 0.8 : Math.sin(t / 2300) * 2.4;
     const py = talking ? -0.4 : Math.sin(t / 3100) * 1.5;
@@ -53,27 +54,6 @@ export function makeSkull({ scale = 1 } = {}) {
     g.addColorStop(0, "#ffffff");
     g.addColorStop(0.42, "#c2c2c2");
     g.addColorStop(1, "#454545");
-
-    // --- mandible: hinged at the back, swings down and forward ---
-    bx.fillStyle = g;
-    bx.beginPath();
-    bx.moveTo(14, 52);
-    bx.lineTo(16, 62 + jaw);
-    bx.quadraticCurveTo(36, 74 + jaw * 1.35, 56, 62 + jaw);
-    bx.lineTo(58, 52);
-    bx.quadraticCurveTo(36, 58 + jaw * 0.3, 14, 52);
-    bx.closePath();
-    bx.fill();
-    // the dark of the open mouth, behind the lower teeth
-    bx.fillStyle = "#0a0a0a";
-    bx.beginPath();
-    bx.moveTo(18, 52); bx.quadraticCurveTo(36, 56 + jaw * 0.5, 54, 52);
-    bx.quadraticCurveTo(36, 56 + jaw * 0.9, 18, 52);
-    bx.closePath(); bx.fill();
-    bx.fillRect(18, 50, 36, 3 + jaw * 0.55);
-    // big square lower teeth
-    bx.fillStyle = "#d8d8d8";
-    for (let i = 0; i < 6; i++) bx.fillRect(20.5 + i * 5.4, 51 + jaw * 0.62, 4.2, 4.4);
 
     // --- cranium: wide, domed, a bit squashed ---
     bx.fillStyle = g;
@@ -137,6 +117,33 @@ export function makeSkull({ scale = 1 } = {}) {
     for (let i = 0; i < 6; i++) bx.fillRect(20.5 + i * 5.4, 45.5, 4.2, 5.2);
     bx.fillStyle = "rgba(0,0,0,0.55)";
     for (let i = 1; i < 6; i++) bx.fillRect(20.2 + i * 5.4, 45.5, 0.7, 5.2);
+
+    // The mouth and mandible go on LAST. Drawing them first meant the cranium
+    // painted straight over the gap and the two rows of teeth met -- which read
+    // as a clenched jaw no matter how far the mandible had actually dropped.
+    bx.fillStyle = "#090909";
+    bx.beginPath();
+    bx.moveTo(19, 50);
+    bx.lineTo(53, 50);
+    bx.quadraticCurveTo(36, 58 + jaw * 1.1, 19, 50);
+    bx.closePath(); bx.fill();
+    bx.fillRect(19, 49.5, 34, 3 + jaw * 0.7);
+
+    bx.fillStyle = g;
+    bx.beginPath();
+    bx.moveTo(14, 50 + jaw * 0.45);
+    bx.lineTo(16, 61 + jaw);
+    bx.quadraticCurveTo(36, 73 + jaw * 1.3, 56, 61 + jaw);
+    bx.lineTo(58, 50 + jaw * 0.45);
+    bx.quadraticCurveTo(36, 56 + jaw * 0.75, 14, 50 + jaw * 0.45);
+    bx.closePath();
+    bx.fill();
+
+    // big square lower teeth, riding the mandible down
+    bx.fillStyle = "#d8d8d8";
+    for (let i = 0; i < 6; i++) bx.fillRect(20.5 + i * 5.4, 51.5 + jaw * 0.62, 4.2, 4.4);
+    bx.fillStyle = "rgba(0,0,0,0.5)";
+    for (let i = 1; i < 6; i++) bx.fillRect(20.2 + i * 5.4, 51.5 + jaw * 0.62, 0.7, 4.4);
 
     bx.restore();
   }

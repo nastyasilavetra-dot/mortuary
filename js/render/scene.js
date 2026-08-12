@@ -88,6 +88,11 @@ export function createRenderer(mount) {
     bronze: new THREE.MeshLambertMaterial({ color: "#7d6a3c", flatShading: true }),
     pale: new THREE.MeshLambertMaterial({ color: "#9aa39a", flatShading: true }),
     dark: new THREE.MeshLambertMaterial({ color: "#241f1a", flatShading: true }),
+    // Emissive: these carry their own light and so survive any distance, fog or
+    // falloff. Lamp globes, lit windows and the far side of the city need this --
+    // a point light alone cannot make the thing itself look like it is shining.
+    glow: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#f0d8a0", emissiveIntensity: 1 }),
+    glowCold: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#b9cbe8", emissiveIntensity: 1 }),
   };
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const shroudGeo = new THREE.SphereGeometry(1, 9, 6);
@@ -138,15 +143,17 @@ export function createRenderer(mount) {
       room.add(inst);
       return inst;
     },
-    candle(x, y, z, base = 13) {
-      const light = new THREE.PointLight("#ffb968", base, 15, 2);
+    // range matters as much as intensity: a light is hard-cut to nothing past
+    // its distance, which is fine indoors and useless on a street
+    candle(x, y, z, base = 13, range = 15) {
+      const light = new THREE.PointLight("#ffb968", base, range, 2);
       light.position.set(x, y, z);
       room.add(light);
       candles.push({ light, base, phase: Math.random() * 9 });
       return light;
     },
-    cold(x, y, z, base = 11) {
-      const light = new THREE.PointLight("#9fb4d8", base, 20, 2);
+    cold(x, y, z, base = 11, range = 20) {
+      const light = new THREE.PointLight("#9fb4d8", base, range, 2);
       light.position.set(x, y, z);
       room.add(light);
       return light;

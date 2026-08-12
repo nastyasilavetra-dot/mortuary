@@ -72,7 +72,9 @@ function syncStage(force = false) {
   // the grey closes in over the last third of a life, not all at once at the end.
   // a life that got out sees the city in colour first; the grey waits for the ink.
   const frac = life.turnsLeft / (CONFIG.turnsPerLife || 25);
-  const mood = life.escaped ? 0.25 : life.over ? 1 : Math.max(0, 1 - frac * 3);
+  // getting out is not a dying: no grey, no closing vignette. It is the one
+  // bright thing that ever happens, and it has to be allowed to be bright.
+  const mood = life.escaped ? 0 : life.over ? 1 : Math.max(0, 1 - frac * 3);
   stage.setMood(mood);
   skull.setMood(mood);   // he goes grey with the room; he has seen it before
 }
@@ -208,7 +210,12 @@ async function deathTurn(lastWords) {
 }
 
 async function finishLife(reply) {
-  stage.setMood(1);   // the grey has arrived and does not lift again this life
+  // the grey arrives for the ones who die in the dark. A life that walked out
+  // keeps its city through the inscription and the curtain call both -- this
+  // was drowning the one moment of catharsis the game has.
+  const escaped = !!(life && life.escaped);
+  stage.setMood(escaped ? 0 : 1);
+  skull.setMood(escaped ? 0 : 1);
   let ink = (reply || "").trim().replace(/^["'«»\s]+|["'«»\s]+$/g, "");
   if (/^SAY:|^DO:/im.test(ink)) ink = ink.replace(/^(SAY|DO):\s*/gim, "").trim();
   ink = ink.slice(0, CONFIG.tattooBudget).trim();

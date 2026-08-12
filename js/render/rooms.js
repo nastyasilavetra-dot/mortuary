@@ -362,7 +362,9 @@ const BUILDERS = {
       K.box(0.08, 0.08, 1.1, x, 0.95, z + 0.6, K.mat.wood).rotation.y = rot;
     }
 
-    // the city on the other side -- the reason the bars are worth looking at
+    // the city on the other side -- the reason the bars are worth looking at.
+    // A lit wall is not the same as a glowing opening; this one shines itself.
+    K.box(4.0, 3.4, 0.08, 0, 1.75, zb + 2.1, K.mat.glowCold);
     K.cold(0, 2.2, zb + 2.4, s.gateUnlocked ? 46 : 30);
     if (s.gateUnlocked) K.cold(0, 1.2, zb + 0.5, 16);
     // warm fill near the camera so the near half of the room is legible too
@@ -378,7 +380,9 @@ const BUILDERS = {
   // this is the last thing a life that got out ever sees. It was invisible
   // before: escaping left the camera standing in the receiving room.
   outside(K, s) {
-    K.fog(0.042); K.ambient(1.7);
+    // The brightest place in the game, and the only one that is meant to be.
+    // Everything before it is a mortuary lit by three candles; this is a city.
+    K.fog(0.026); K.ambient(3.4);
     K.box(26, 0.4, 46, 0, -0.2, 12, K.mat.slab);          // wet cobbles, catching lamplight
 
     // cobbles: a grid of slightly proud stones, so the street has a surface
@@ -407,7 +411,7 @@ const BUILDERS = {
       if (i % 2) windows.push([-5.5, 2.4 + (i % 3), z - 0.9]);
       if (i % 3) windows.push([5.5, 3.0 + (i % 2) * 1.6, z + 0.8]);
     }
-    K.many([0.14, 0.9, 0.7], K.mat.bronze, windows);
+    K.many([0.14, 0.9, 0.7], K.mat.glow, windows);
 
     // rain, properly falling
     const rain = [];
@@ -422,12 +426,13 @@ const BUILDERS = {
       [3.0, 0.04, 18.5, 0.4], [-3.2, 0.04, 21.0, -0.2],
     ]);
 
-    // street lamps, guttering
-    for (const [x, z] of [[-3.6, 6.5], [3.6, 13.0], [-3.6, 20.0]]) {
+    // street lamps: the globes shine in their own right, and the light they
+    // throw reaches far enough to actually be a street
+    for (const [x, z] of [[-3.6, 5.0], [3.6, 10.5], [-3.6, 16.5], [3.6, 22.0]]) {
       K.box(0.2, 4.4, 0.2, x, 2.2, z, K.mat.iron);
       K.box(0.5, 0.1, 0.5, x, 4.4, z, K.mat.iron);
-      K.cyl(0.28, 0.44, x, 4.15, z, K.mat.pale);
-      K.candle(x, 4.15, z, 34);
+      K.cyl(0.3, 0.46, x, 4.15, z, K.mat.glow);
+      K.candle(x, 4.15, z, 130, 34);
     }
 
     // The street carries the instruments of every way freedom ends here.
@@ -453,8 +458,10 @@ const BUILDERS = {
       const a = -0.5 + (i / 150) * 2.2;
       ring.push([Math.cos(a) * 34 - 4, 22 + Math.sin(a) * 18, 8 + (i % 9) * 3.4]);
     }
-    K.many([2.2, 1.6, 2.2], K.mat.bronze, ring);
-    K.cold(0, 28, 16, 90);
+    // it glows on its own; no lamp on earth reaches the far side of the ring
+    K.many([2.4, 1.8, 2.4], K.mat.glowCold, ring);
+    K.cold(0, 20, 16, 400, 70);          // the city's own sky-glow, coming down
+    K.candle(0, 6, 9, 120, 40);          // and a warm wash over the near street
 
     K.camera(0, 1.62, 0.6, 0.4, 3.6, 16);
     K.drift(0.34, 1.2);   // outside is the one place with room to move
