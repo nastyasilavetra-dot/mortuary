@@ -57,18 +57,24 @@ function addEntry(kind, text) {
 function syncStage(force = false) {
   if (!life) return;
   const gate = life.state.gateUnlocked;
-  if (force || life.room !== lastRoom || gate !== lastGate) {
-    lastRoom = life.room;
+  // getting out is the one thing that leaves the building; the world model has
+  // no room for it because the escape ends the life in the same breath
+  const where = life.escaped ? "outside" : life.room;
+  if (force || where !== lastRoom || gate !== lastGate) {
+    lastRoom = where;
     lastGate = gate;
-    stage.enter(life.room, {
+    stage.enter(where, {
       life: lineage.lives.length + 1,
       turnsLeft: life.turnsLeft,
       gateUnlocked: gate,
     });
   }
-  // the grey closes in over the last third of a life, not all at once at the end
+  // the grey closes in over the last third of a life, not all at once at the end.
+  // a life that got out sees the city in colour first; the grey waits for the ink.
   const frac = life.turnsLeft / (CONFIG.turnsPerLife || 25);
-  stage.setMood(life.over ? 1 : Math.max(0, 1 - frac * 3));
+  const mood = life.escaped ? 0.25 : life.over ? 1 : Math.max(0, 1 - frac * 3);
+  stage.setMood(mood);
+  skull.setMood(mood);   // he goes grey with the room; he has seen it before
 }
 
 function retractEntry(div) {

@@ -169,28 +169,15 @@ select {
 
 /* ---------- Morte ---------- */
 
+/* He is drawn and dithered in js/render/skull.js -- the bob, the jaw and the
+   socket-burn all happen in the canvas, so there is nothing to animate here. */
 #skull-mount { flex: 0 0 auto; line-height: 0; margin-right: 0.2rem; }
-.skull-svg { display: block; overflow: visible; animation: bob 6.5s ease-in-out infinite; }
-@keyframes bob {
-  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
-  50%      { transform: translateY(-5px) rotate(1.2deg); }
-}
-.skull-svg .skull-eyes { animation: sockets 4.2s ease-in-out infinite; }
-@keyframes sockets {
-  0%, 100% { opacity: 0.82; }
-  38%      { opacity: 1; }
-  62%      { opacity: 0.66; }
-}
-.skull-svg .skull-jaw { transform-origin: 50px 80px; transition: transform 0.18s ease-out; }
-.skull-svg.talking .skull-jaw { animation: chatter 0.34s ease-in-out infinite; }
-@keyframes chatter {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  50%      { transform: rotate(3.5deg) translateY(3px); }
-}
-.skull-svg.talking .skull-eyes { animation: sockets 0.9s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .skull-svg, .skull-svg .skull-eyes { animation: none; }
+.skull { line-height: 0; }
+.skull-canvas {
+  display: block;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 #morte-input {
   flex: 1;

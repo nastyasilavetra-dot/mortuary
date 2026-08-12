@@ -7,6 +7,7 @@
 
 import * as THREE from "../../vendor/three.module.min.js";
 import { buildRoom } from "./rooms.js";
+import { PAL_LIVE, PAL_GREY } from "./palette.js";
 
 // Screen-literal values. NOT THREE.Color: colour management would treat these
 // as sRGB and hand back linear, and the post pass writes straight to the
@@ -16,8 +17,8 @@ const hexVec = (hex) => new THREE.Vector3(
   parseInt(hex.slice(3, 5), 16) / 255,
   parseInt(hex.slice(5, 7), 16) / 255
 );
-const PAL_LIVE = ["#0a0908", "#26221c", "#605845", "#b2a482", "#e8d096"].map(hexVec);
-const PAL_GREY = ["#08090a", "#1e2124", "#4c5257", "#8e9599", "#c6cbcd"].map(hexVec);
+const PAL_LIVE_V = PAL_LIVE.map(hexVec);
+const PAL_GREY_V = PAL_GREY.map(hexVec);
 
 const FRAG = /* glsl */ `
   uniform sampler2D tDiffuse;
@@ -38,9 +39,12 @@ const FRAG = /* glsl */ `
     vec3 src = pow(texture2D(tDiffuse, vUv).rgb, vec3(0.4545));
     float lum = dot(src, vec3(0.31, 0.55, 0.14)) * (1.0 + uFlare * 0.5);
 
-    // as a life runs out the edges close first -- the grey comes in from outside
+    // As a life runs out the edges close first. While it is alive this must
+    // stay nearly invisible -- a strong vignette at full health just reads as
+    // "the room is unlit" and costs legibility everywhere.
     float r = distance(vUv, vec2(0.5, 0.52)) * 1.42;
-    lum *= 1.0 - smoothstep(0.45 - uGrey * 0.42, 1.05 - uGrey * 0.5, r);
+    float v = smoothstep(0.72 - uGrey * 0.42, 1.42 - uGrey * 0.62, r);
+    lum *= 1.0 - v * (0.5 + 0.5 * uGrey);
 
     float d = (bayer4(vUv * uRes) - 0.5) * 0.30;
     float i = floor(clamp(lum + d, 0.0, 1.0) * 4.0 + 0.5);
@@ -153,6 +157,11 @@ export function createRenderer(mount) {
       kit._look.set(lx, ly, lz);
       camera.lookAt(kit._look);
     },
+    // How much the viewpoint breathes. A fixed global amount reads as motion in
+    // a cramped room and as nothing at all in a long one, because what you see
+    // is parallax against the nearest thing -- so each room asks for its own.
+    drift(pos, look) { kit._drift.pos = pos; kit._drift.look = look; },
+    _drift: { pos: 0.16, look: 0.55 },
     fog(density) { scene.fog.density = density; },
     ambient(intensity) { ambient.intensity = intensity; },
     _look: new THREE.Vector3(0, 1.5, 10),
@@ -169,8 +178,8 @@ export function createRenderer(mount) {
   const uniforms = {
     tDiffuse: { value: rt.texture },
     uRes: { value: new THREE.Vector2(1, 1) },
-    uPal: { value: PAL_LIVE },
-    uGreyPal: { value: PAL_GREY },
+    uPal: { value: PAL_LIVE_V },
+    uGreyPal: { value: PAL_GREY_V },
     uGrey: { value: 0 },
     uFade: { value: 1 },
     uFlare: { value: 0 },
@@ -217,12 +226,13 @@ export function createRenderer(mount) {
     // the camera never quite holds still; it is breathing, or you are.
     // drift is applied to the room's declared base, never accumulated onto
     // itself, or the viewpoint would slowly wander out of the room
-    camera.position.x = camBase.x + Math.sin(t * 0.17) * 0.13;
-    camera.position.y = camBase.y + Math.sin(t * 0.23) * 0.04;
-    camera.position.z = camBase.z;
+    const dp = kit._drift.pos, dl = kit._drift.look;
+    camera.position.x = camBase.x + Math.sin(t * 0.17) * dp;
+    camera.position.y = camBase.y + Math.sin(t * 0.23) * dp * 0.3;
+    camera.position.z = camBase.z + Math.sin(t * 0.13) * dp * 0.45;
     lookDrift.set(
-      kit._look.x + Math.sin(t * 0.11) * 0.5,
-      kit._look.y + Math.sin(t * 0.19) * 0.08,
+      kit._look.x + Math.sin(t * 0.11) * dl,
+      kit._look.y + Math.sin(t * 0.19) * dl * 0.16,
       kit._look.z
     );
     camera.lookAt(lookDrift);
