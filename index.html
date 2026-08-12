@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MORTUARY</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <h1>MORTUARY</h1>
+    <div class="status">
+      <span id="life-no"></span>
+      <span id="turns"></span>
+    </div>
+    <div class="controls">
+      <button id="export-btn" title="Download the lineage as JSON">export lineage</button>
+      <button id="reset-btn" title="Erase everything" class="danger">burn it all</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="log" aria-live="polite"></section>
+
+    <aside>
+      <h2>the skin</h2>
+      <ul id="skin"></ul>
+      <p class="skin-note">Tattoos survive death. Nothing else does. They are never signed.</p>
+      <details id="brief">
+        <summary>☠ what the skull knows</summary>
+        <p class="brief-warn">Only you can see this. It never reaches the one on the slab.</p>
+        <div id="brief-text"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer>
+    <div id="start-panel">
+      <label for="model-select">who wakes on the slab:</label>
+      <select id="model-select"></select>
+      <button id="begin-btn">wake it</button>
+      <p id="no-key-note" class="hidden">No API key configured — only the Husk can wake. See README.</p>
+    </div>
+
+    <div id="morte-panel" class="hidden">
+      <span class="skull">☠</span>
+      <input id="morte-input" type="text" maxlength="500" autocomplete="off" />
+      <button id="speak-btn">Speak</button>
+      <button id="silent-btn">Stay silent</button>
+    </div>
+
+    <div id="busy" class="hidden">…</div>
+  </footer>
+
+  <script>
+    if (location.protocol === "file:") {
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("start-panel").innerHTML =
+          "<p style='color:#b0483f'>Opened as a file — the browser blocks the game's modules this way. " +
+          "Serve it instead: <code>cd mortuary && python3 -m http.server 8420</code>, " +
+          "then open <code>http://localhost:8420</code>.</p>";
+      });
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

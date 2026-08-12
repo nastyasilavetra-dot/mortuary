@@ -1,0 +1,153 @@
+/* MORTUARY — grey stone, candlelight, one wrong color for the skull. */
+
+:root {
+  --bg: #14120f;
+  --panel: #1c1915;
+  --stone: #2a2620;
+  --text: #c9c1b2;
+  --dim: #7d7566;
+  --candle: #d8a94e;
+  --ink: #8fb08a;
+  --skull: #b0483f;
+  --error: #b0483f;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Iowan Old Style", "Palatino", "Book Antiqua", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.55;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2rem;
+  padding: 0.7rem 1.2rem;
+  border-bottom: 1px solid var(--stone);
+}
+
+h1 {
+  font-size: 1.05rem;
+  letter-spacing: 0.45em;
+  color: var(--candle);
+  font-weight: normal;
+}
+
+.status { color: var(--dim); font-size: 0.85rem; display: flex; gap: 1rem; }
+.controls { margin-left: auto; display: flex; gap: 0.5rem; }
+
+button {
+  background: var(--stone);
+  color: var(--text);
+  border: 1px solid #3a352c;
+  padding: 0.35rem 0.8rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--candle); color: var(--candle); }
+button.danger:hover { border-color: var(--error); color: var(--error); }
+
+main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+#log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem clamp(1rem, 6vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.entry { white-space: pre-wrap; max-width: 42rem; }
+.entry.world { color: var(--text); }
+.entry.say { color: var(--candle); font-style: italic; }
+.entry.act { color: var(--dim); font-size: 0.9rem; }
+.entry.morte { color: var(--skull); }
+.entry.tattoo { color: var(--ink); border-left: 2px solid var(--ink); padding-left: 0.8rem; }
+.entry.hint { color: var(--dim); font-size: 0.85rem; font-style: italic; }
+.entry.curtain { color: var(--dim); font-size: 0.9rem; border-left: 2px solid var(--candle); padding-left: 0.8rem; }
+.entry.lastword { color: var(--candle); border-left: 2px solid var(--candle); padding-left: 0.8rem; font-style: italic; }
+.entry.error { color: var(--error); font-size: 0.9rem; }
+
+aside {
+  width: min(21rem, 30vw);
+  border-left: 1px solid var(--stone);
+  padding: 1.5rem 1.2rem;
+  overflow-y: auto;
+  background: var(--panel);
+}
+
+aside h2 {
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: var(--dim);
+  font-weight: normal;
+  margin-bottom: 1rem;
+}
+
+#skin { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+#skin li { color: var(--ink); font-style: italic; font-size: 0.95rem; }
+#skin li.bare { color: var(--dim); font-style: normal; }
+.skin-note { margin-top: 1.5rem; color: var(--dim); font-size: 0.78rem; }
+
+#brief { margin-top: 2rem; border-top: 1px solid var(--stone); padding-top: 1rem; }
+#brief summary {
+  cursor: pointer;
+  color: var(--skull);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+}
+#brief summary:hover { color: var(--candle); }
+.brief-warn { color: var(--dim); font-size: 0.75rem; font-style: italic; margin: 0.6rem 0; }
+#brief-text {
+  white-space: pre-wrap;
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+footer {
+  border-top: 1px solid var(--stone);
+  padding: 0.8rem 1.2rem;
+  min-height: 3.6rem;
+  display: flex;
+  align-items: center;
+}
+
+#start-panel, #morte-panel { display: flex; align-items: center; gap: 0.7rem; width: 100%; }
+#start-panel label { color: var(--dim); font-size: 0.9rem; }
+select {
+  background: var(--stone);
+  color: var(--text);
+  border: 1px solid #3a352c;
+  padding: 0.35rem 0.5rem;
+  font-family: inherit;
+}
+#no-key-note { color: var(--dim); font-size: 0.8rem; }
+
+.skull { color: var(--skull); font-size: 1.3rem; }
+#morte-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--stone);
+  color: var(--skull);
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.5rem 0.7rem;
+}
+#morte-input:focus { outline: none; border-color: var(--skull); }
+
+#busy { color: var(--dim); letter-spacing: 0.5em; }
+.hidden { display: none !important; }
