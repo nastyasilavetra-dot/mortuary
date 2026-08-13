@@ -94,7 +94,10 @@ export function createRenderer(mount) {
     // Nothing here casts a shadow, so anything sitting inside a recess is lit as
     // though it were out in the open. Cloth in a niche gets a darker material to
     // fake the shade the stone around it should be throwing on it.
-    clothDim: new THREE.MeshLambertMaterial({ color: "#6f6857", flatShading: true }),
+    // It must still be clearly PALER than stone (#6b6250) or the body vanishes
+    // into the wall it lies in -- the first version was #6f6857, four points off
+    // the stone, and was therefore invisible however well it was placed.
+    clothDim: new THREE.MeshLambertMaterial({ color: "#9c937c", flatShading: true }),
     iron: new THREE.MeshLambertMaterial({ color: "#3b3a38", flatShading: true }),
     wood: new THREE.MeshLambertMaterial({ color: "#5a4632", flatShading: true }),
     bronze: new THREE.MeshLambertMaterial({ color: "#7d6a3c", flatShading: true }),

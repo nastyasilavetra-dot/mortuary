@@ -275,14 +275,16 @@ const BUILDERS = {
           backs.push([side * 1.98, y, z]);
           // not every niche is occupied; the pattern is arbitrary and permanent
           if ((z * 2 + y * 3 + side) % 3 < 1.9) {
-            bodies.push([side * 1.86, y - 0.08, z]);
-            tags.push([side * 1.72, y - 0.3, z + 0.36]);
+            // near enough the opening to be seen into it, still 0.05 short of
+            // the wall face so nothing stands proud of the stone
+            bodies.push([side * 1.80, y - 0.05, z]);
+            tags.push([side * 1.66, y - 0.32, z + 0.4]);
           }
         }
       }
     }
     K.many([0.04, NH, NW], K.mat.dark, backs);
-    K.many([0.2, 0.42, 0.94], K.mat.clothDim, bodies);
+    K.many([0.3, 0.62, 1.06], K.mat.clothDim, bodies);
     K.many([0.02, 0.13, 0.09], K.mat.pale, tags);
 
     // the stairwell mouth: a cold draft and the smell of rain
@@ -318,7 +320,7 @@ const BUILDERS = {
     cageLamp(K, 1.35, 2.8, 7.5, { power: 14, range: 13 });
     cageLamp(K, -1.35, 2.8, 12.5, { power: 12, range: 12 });
     motes(K, { at: [0, 2.0, 7], spread: [1.2, 1.0, 5], count: 18 });
-    K.camera(0, 1.62, 0.4, 0, 1.5, 12);
+    K.camera(-0.62, 1.62, 0.4, 0.55, 1.5, 11);
     K.drift(0.14, 0.45);   // narrow: the walls are already close
   },
 

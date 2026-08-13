@@ -14,7 +14,7 @@ const ROOM = process.argv[2] || "corridor";
 
 const LETTER = {
   stone: ".", slab: "b", cloth: "C", iron: "i", wood: "w", bronze: "z",
-  brass: "r", rust: "u", pale: "P", dark: " ", glow: "G", glowCold: "g",
+  brass: "r", rust: "u", pale: "P", dark: " ", glow: "G", glowCold: "g", clothDim: "B",
   glowSoft: "s", glowSoftCold: "c",
 };
 // how bright each material tends to read on screen
