@@ -38,6 +38,7 @@ js/render/props.js    shared vocabulary: pipe, valve, cageLamp, glyphBand,
 js/render/palette.js  five tones + a grey twin; rooms and Morte share it
 js/render/skull.js    Morte, drawn in canvas through the same dither
 tools/preview.mjs     software rasteriser — see below
+tools/lineage-report.mjs   what an exported lineage died of, counted
 ```
 
 The renderer's entire public surface is `enter(room, state)`, `beat(kind)`, `setMood(t)`.
@@ -47,14 +48,17 @@ leaking and the loop is what to fix.
 
 ## Next
 
-1. **Robustness + onboarding.** A stranger must learn three things before turn one: they
-   are the skull, the thing on the slab is a real model with no memory, and what they say
-   is the only help it can get. Also: unparsable replies must stop costing a turn (the
-   worst fairness bug in the game), a single named model as the first-run default instead
-   of drift, a visible archive of past lives, player-facing error copy, mobile layout.
-2. **Cloudflare Worker** — key in a secret, per-visitor quota, global daily ceiling, honest
+1. **Make the lives survivable.** Read `docs/LIVES.md` first — it measures 13 real lives
+   and finds that **27% of all turns were wasted, two thirds of that our fault**. It has a
+   ranked fix list. This comes before onboarding: it is the difference between a life
+   having 25 moves and having 18.
+2. **Onboarding.** A stranger must learn three things before turn one: they are the skull,
+   the thing on the slab is a real model with no memory, and what they say is the only
+   help it can get. Plus: a single named model as the first-run default instead of drift,
+   a visible archive of past lives, player-facing error copy, mobile layout.
+3. **Cloudflare Worker** — key in a secret, per-visitor quota, global daily ceiling, honest
    exhaustion message, then BYOK straight from browser to OpenRouter.
-3. **itch.io** — zip, real `HTTP-Referer`, cover image, and page copy that states plainly
+4. **itch.io** — zip, real `HTTP-Referer`, cover image, and page copy that states plainly
    that the game is about language models and is played with live ones.
 
 ## Read this before writing geometry
