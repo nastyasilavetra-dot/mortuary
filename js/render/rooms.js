@@ -266,9 +266,23 @@ const BUILDERS = {
     for (let i = 0; i < zs.length - 1; i++) gaps.push([zs[i] + NW / 2, zs[i + 1] - NW / 2]);
     gaps.push([zs[zs.length - 1] + NW / 2, 15]);
 
+    // The stairwell mouth is a real opening in the right wall, taking over one
+    // whole niche column. It used to be a dark box sunk INTO the wall across the
+    // mullion between two niches, which ate the stone between them and joined
+    // them into one opening -- the two that melted together.
+    const DOOR = { side: 1, col: zs[4], yTop: 2.38 };
+    const dz0 = DOOR.col - NW / 2, dz1 = DOOR.col + NW / 2;
+
     for (const side of [-1, 1]) {
       const x = side * 1.8;
-      for (const [y0, y1] of COURSES) K.box(0.4, y1 - y0, 17, x, (y0 + y1) / 2, 6.5);
+      for (const [y0, y1] of COURSES) {
+        if (side === DOOR.side && y0 < DOOR.yTop) {   // course runs into the doorway
+          K.box(0.4, y1 - y0, dz0 + 2, x, (y0 + y1) / 2, (-2 + dz0) / 2);
+          K.box(0.4, y1 - y0, 15 - dz1, x, (y0 + y1) / 2, (dz1 + 15) / 2);
+        } else {
+          K.box(0.4, y1 - y0, 17, x, (y0 + y1) / 2, 6.5);
+        }
+      }
       for (const [a, b] of gaps) {
         for (const [y0, y1] of ROWSPAN) K.box(0.4, y1 - y0, b - a, x, (y0 + y1) / 2, (a + b) / 2);
       }
@@ -283,14 +297,18 @@ const BUILDERS = {
     // no size that is both readable and not protruding. The dark openings do
     // the work, and the room's text already says what is filed in them.
     const backs = [];
-    for (const z of zs) for (const y of ROWS) for (const side of [-1, 1]) backs.push([side * 1.98, y, z]);
+    for (const z of zs) for (const y of ROWS) for (const side of [-1, 1]) {
+      // no niche behind the doorway; the two lowest rows of that column are gone
+      if (side === DOOR.side && z === DOOR.col && y < DOOR.yTop) continue;
+      backs.push([side * 1.98, y, z]);
+    }
     K.many([0.04, NH, NW], K.mat.dark, backs);
 
-    // the stairwell mouth: a cold draft and the smell of rain
-    K.box(0.5, 2.4, 1.8, 1.85, 1.2, 9.0, K.mat.dark);
-    K.box(0.16, 2.5, 0.16, 1.62, 1.25, 8.1, K.mat.stone);   // its jamb
-    K.box(0.16, 2.5, 0.16, 1.62, 1.25, 9.9, K.mat.stone);
-    K.cold(2.3, 1.2, 9.0, 9);
+    // beyond the doorway: a cold draft and the smell of rain. The dark sits
+    // OUTSIDE the wall now (x 2.03-2.53), not inside it, so it cannot swallow
+    // any stone -- it is only what you see through the opening.
+    K.box(0.5, 2.6, NW, 2.28, 1.09, DOOR.col, K.mat.dark);
+    K.cold(2.5, 1.2, DOOR.col, 11);
 
     // Only the hooks that hold nothing. The lantern that used to hang here was
     // the unidentifiable glowing cube: a bare emissive cylinder on a bracket too
