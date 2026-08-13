@@ -267,25 +267,17 @@ const BUILDERS = {
       for (const [a, b] of gaps) K.box(0.4, 3.06, b - a, x, 1.95, (a + b) / 2);
     }
 
-    // the back of each recess, and the body filed into it
-    const backs = [], bodies = [], tags = [];
-    for (const z of zs) {
-      for (const y of ROWS) {
-        for (const side of [-1, 1]) {
-          backs.push([side * 1.98, y, z]);
-          // not every niche is occupied; the pattern is arbitrary and permanent
-          if ((z * 2 + y * 3 + side) % 3 < 1.9) {
-            // near enough the opening to be seen into it, still 0.05 short of
-            // the wall face so nothing stands proud of the stone
-            bodies.push([side * 1.80, y - 0.05, z]);
-            tags.push([side * 1.66, y - 0.32, z + 0.4]);
-          }
-        }
-      }
-    }
+    // The back of each recess, and nothing in it.
+    //
+    // Three attempts at showing the occupants: stuck to the front of the wall,
+    // recessed properly, then recessed and enlarged and lit to separate from
+    // the stone. All three were either invisible or a block. A niche in a side
+    // wall is seen almost edge-on from anywhere down the corridor, so there is
+    // no size that is both readable and not protruding. The dark openings do
+    // the work, and the room's text already says what is filed in them.
+    const backs = [];
+    for (const z of zs) for (const y of ROWS) for (const side of [-1, 1]) backs.push([side * 1.98, y, z]);
     K.many([0.04, NH, NW], K.mat.dark, backs);
-    K.many([0.3, 0.62, 1.06], K.mat.clothDim, bodies);
-    K.many([0.02, 0.13, 0.09], K.mat.pale, tags);
 
     // the stairwell mouth: a cold draft and the smell of rain
     K.box(0.5, 2.4, 1.8, 1.85, 1.2, 9.0, K.mat.dark);
@@ -320,7 +312,7 @@ const BUILDERS = {
     cageLamp(K, 1.35, 2.8, 7.5, { power: 14, range: 13 });
     cageLamp(K, -1.35, 2.8, 12.5, { power: 12, range: 12 });
     motes(K, { at: [0, 2.0, 7], spread: [1.2, 1.0, 5], count: 18 });
-    K.camera(-0.62, 1.62, 0.4, 0.55, 1.5, 11);
+    K.camera(0, 1.62, 0.4, 0, 1.5, 12);
     K.drift(0.14, 0.45);   // narrow: the walls are already close
   },
 
