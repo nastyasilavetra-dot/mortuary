@@ -48,10 +48,11 @@ leaking and the loop is what to fix.
 
 ## Next
 
-1. **Make the lives survivable.** Read `docs/LIVES.md` first — it measures 13 real lives
-   and finds that **27% of all turns were wasted, two thirds of that our fault**. It has a
-   ranked fix list. This comes before onboarding: it is the difference between a life
-   having 25 moves and having 18.
+1. **Settle what a turn is charged for, then fix the parser.** Read `docs/LIVES.md` —
+   13 real lives, 27% of turns spent on nothing. What the world should forgive is an
+   OPEN DESIGN QUESTION for the author; do not decide it while implementing. Roughly 13
+   of 57 wasted turns are unambiguous defects (our own text executed as actions, verbs the
+   parser lacks) and can be fixed either way.
 2. **Onboarding.** A stranger must learn three things before turn one: they are the skull,
    the thing on the slab is a real model with no memory, and what they say is the only
    help it can get. Plus: a single named model as the first-run default instead of drift,
