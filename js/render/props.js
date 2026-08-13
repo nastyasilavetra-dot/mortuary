@@ -1,0 +1,160 @@
+// The vocabulary of the building. Rooms compose these rather than inventing
+// their own furniture, because what makes a place feel like a place is the same
+// grammar recurring in it -- the same pipes, the same lamps, the same glyphs,
+// used differently.
+//
+// The register: grimy industrial with something wrong in it. Brass and rust and
+// riveted pipework, but the lamps burn without fuel, the glyph-bands are lit
+// from inside the stone, and a few things hang in the air with nothing holding
+// them up. Nobody in the building finds any of this remarkable.
+
+// A run of pipe between two axis-aligned points, with collars at the joints.
+export function pipe(K, a, b, r = 0.09, m = null) {
+  const mat = m || K.mat.iron;
+  const [ax, ay, az] = a, [bx, by, bz] = b;
+  const mid = [(ax + bx) / 2, (ay + by) / 2, (az + bz) / 2];
+  const len = Math.hypot(bx - ax, by - ay, bz - az);
+  if (Math.abs(bx - ax) > 0.001) K.box(len, r * 2, r * 2, ...mid, mat);
+  else if (Math.abs(by - ay) > 0.001) K.box(r * 2, len, r * 2, ...mid, mat);
+  else K.box(r * 2, r * 2, len, ...mid, mat);
+  // collars: a pipe reads as a pipe because of where it is bolted, not its tube
+  const collars = [];
+  const n = Math.max(2, Math.floor(len / 1.6));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    collars.push([ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t]);
+  }
+  K.many([r * 2.9, r * 2.9, r * 2.9], K.mat.brass, collars);
+}
+
+// The wheel that shuts something off. Nobody remembers what.
+export function valve(K, x, y, z, r = 0.3) {
+  K.cyl(r, 0.05, x, y, z, K.mat.brass).rotation.x = Math.PI / 2;
+  K.box(r * 2, 0.06, 0.06, x, y, z, K.mat.brass);
+  K.box(0.06, r * 2, 0.06, x, y, z, K.mat.brass);
+  K.cyl(0.07, 0.22, x, y, z, K.mat.iron).rotation.x = Math.PI / 2;
+}
+
+// A lamp in a cage: bracket, bars, and a burning thing inside that needs no
+// fuel and is never refilled.
+export function cageLamp(K, x, y, z, { warm = true, power = 15, range = 15, arm = 0 } = {}) {
+  const gm = warm ? K.mat.glow : K.mat.glowCold;
+  if (arm) K.box(Math.abs(arm), 0.07, 0.07, x - arm / 2, y + 0.32, z, K.mat.iron);
+  K.box(0.1, 0.34, 0.1, x, y + 0.2, z, K.mat.iron);
+  K.cyl(0.15, 0.3, x, y, z, gm);
+  // the cage: four uprights and two hoops
+  K.many([0.035, 0.42, 0.035], K.mat.iron, [
+    [x - 0.17, y, z], [x + 0.17, y, z], [x, y, z - 0.17], [x, y, z + 0.17],
+  ]);
+  K.box(0.4, 0.04, 0.4, x, y + 0.2, z, K.mat.iron);
+  K.box(0.4, 0.04, 0.4, x, y - 0.2, z, K.mat.iron);
+  if (warm) K.candle(x, y, z, power, range);
+  else K.cold(x, y, z, power, range);
+}
+
+// A band of small marks set into stone and lit from inside it. The building is
+// labelled everywhere, in a hand nobody living uses.
+export function glyphBand(K, { axis = "z", at = [0, 1.2, 0], length = 6, cold = false, step = 0.34 }) {
+  const marks = [];
+  const [x, y, z] = at;
+  const n = Math.floor(length / step);
+  for (let i = 0; i < n; i++) {
+    // irregular on purpose: evenly spaced marks read as decoration, uneven
+    // ones read as writing
+    if (i % 7 === 3 || i % 11 === 5) continue;
+    const d = i * step - length / 2;
+    marks.push(axis === "z" ? [x, y, z + d] : [x + d, y, z]);
+  }
+  const s = axis === "z" ? [0.03, 0.13, 0.11] : [0.11, 0.13, 0.03];
+  K.many(s, cold ? K.mat.glowCold : K.mat.glow, marks);
+}
+
+// Motes of light hanging in the air, drifting nowhere. The cheapest possible
+// signal that the physics here is not yours.
+export function motes(K, { at = [0, 2, 6], spread = [3, 1.5, 4], count = 26, cold = false }) {
+  const pts = [];
+  for (let i = 0; i < count; i++) {
+    pts.push([
+      at[0] + (Math.random() - 0.5) * spread[0] * 2,
+      at[1] + (Math.random() - 0.5) * spread[1] * 2,
+      at[2] + (Math.random() - 0.5) * spread[2] * 2,
+    ]);
+  }
+  K.many([0.045, 0.045, 0.045], cold ? K.mat.glowCold : K.mat.glow, pts);
+}
+
+// A grille breathing something out. The steam is static geometry -- at this
+// resolution, through this dither, stillness reads as slowness, not as frozen.
+export function vent(K, x, y, z, { w = 0.8, h = 0.5, up = true } = {}) {
+  K.box(w, h, 0.12, x, y, z, K.mat.dark);
+  const bars = [];
+  for (let i = 0; i < 5; i++) bars.push([x, y - h / 2 + 0.08 + i * (h / 5.5), z - 0.02]);
+  K.many([w * 0.92, 0.045, 0.06], K.mat.iron, bars);
+  const puff = [];
+  for (let i = 0; i < 22; i++) {
+    puff.push([
+      x + (Math.random() - 0.5) * 1.1,
+      y + (up ? Math.random() * 1.6 : (Math.random() - 0.5) * 0.6),
+      z - 0.2 - Math.random() * 1.2,
+    ]);
+  }
+  K.many([0.24, 0.2, 0.24], K.mat.pale, puff);
+}
+
+// A bundle of cabling sagging between two brackets.
+export function cables(K, a, b, { n = 3, sag = 0.35 } = {}) {
+  const seg = 5;
+  const boxes = [];
+  for (let c = 0; c < n; c++) {
+    for (let i = 0; i < seg; i++) {
+      const t = (i + 0.5) / seg;
+      const x = a[0] + (b[0] - a[0]) * t;
+      const z = a[2] + (b[2] - a[2]) * t;
+      const y = a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag;
+      boxes.push([x + (c - 1) * 0.07, y, z + (c - 1) * 0.05]);
+    }
+  }
+  const len = Math.hypot(b[0] - a[0], b[2] - a[2]) / seg;
+  K.many([Math.abs(b[0] - a[0]) > 0.01 ? len : 0.05, 0.05, Math.abs(b[2] - a[2]) > 0.01 ? len : 0.05],
+    K.mat.dark, boxes);
+}
+
+// A machine: a riveted drum, a flywheel, pistons, and hoses going where hoses
+// should not go. What it does is never stated.
+export function machine(K, x, y, z, { scale = 1, warm = true } = {}) {
+  const s = scale;
+  K.cyl(0.62 * s, 1.5 * s, x, y + 0.75 * s, z, K.mat.rust);
+  K.cyl(0.68 * s, 0.12 * s, x, y + 1.5 * s, z, K.mat.brass);
+  K.cyl(0.68 * s, 0.12 * s, x, y + 0.16 * s, z, K.mat.brass);
+  // flywheel, on its side, mid-turn forever
+  K.cyl(0.5 * s, 0.09 * s, x + 0.8 * s, y + 1.0 * s, z, K.mat.iron).rotation.z = Math.PI / 2;
+  K.many([0.06 * s, 0.06 * s, 0.9 * s], K.mat.brass, [
+    [x + 0.8 * s, y + 1.0 * s, z, 0], [x + 0.8 * s, y + 1.0 * s, z, 1.05], [x + 0.8 * s, y + 1.0 * s, z, 2.1],
+  ]);
+  // pistons
+  K.many([0.13 * s, 0.72 * s, 0.13 * s], K.mat.brass, [
+    [x - 0.34 * s, y + 1.9 * s, z], [x, y + 2.05 * s, z], [x + 0.34 * s, y + 1.8 * s, z],
+  ]);
+  K.box(1.0 * s, 0.12 * s, 0.4 * s, x, y + 2.35 * s, z, K.mat.iron);
+  valve(K, x - 0.5 * s, y + 1.15 * s, z - 0.6 * s, 0.22 * s);
+  // a small lit gauge, because someone still reads it
+  K.box(0.16 * s, 0.16 * s, 0.06 * s, x + 0.2 * s, y + 1.25 * s, z - 0.62 * s,
+    warm ? K.mat.glow : K.mat.glowCold);
+}
+
+// A pillar that is not quite vertical, and a floor that has given up under it.
+export function leaningPillar(K, x, z, h = 4, tilt = 0.05) {
+  K.box(0.5, h, 0.5, x, h / 2, z, K.mat.stone).rotation.z = tilt;
+  K.box(0.8, 0.12, 0.8, x, 0.06, z, K.mat.stone);
+  K.box(0.7, 0.1, 0.7, x + tilt * h, h - 0.05, z, K.mat.stone);
+}
+
+// Something heavy, hanging in the air with nothing holding it up, turned
+// slightly the wrong way. One per room at most: it stops being strange if the
+// building is full of them.
+export function suspended(K, x, y, z, { r = 0.35, cold = false } = {}) {
+  K.blob(r, r * 0.8, r, x, y, z, K.mat.brass, 0.6);
+  K.many([r * 2.4, 0.035, 0.035], K.mat.brass, [[x, y + r * 0.9, z, 0.5], [x, y - r * 0.9, z, -0.3]]);
+  K.box(0.07, 0.07, 0.07, x, y, z, cold ? K.mat.glowCold : K.mat.glow);
+  motes(K, { at: [x, y + 0.4, z], spread: [0.5, 0.5, 0.5], count: 7, cold });
+}

@@ -6,7 +6,7 @@
 // worker in the embalming room is a silhouette at a table -- his eyes tracking
 // you is the text's job, and text does it better than geometry could.
 
-const CEIL = "#6b6250";
+import { pipe, valve, cageLamp, glyphBand, motes, vent, cables, machine, leaningPillar, suspended } from "./props.js";
 
 // floor, ceiling, two side walls and a back wall: the shell every room needs
 function shell(K, { w, d, h = 4, z0 = -2, doorAt = null, doorW = 1.6, doorH = 2.4 }) {
@@ -75,10 +75,34 @@ const BUILDERS = {
       K.blob(0.3, 0.13, 0.34, 2.25, 1.1, z + 0.24, K.mat.cloth, -0.3);
     }
 
-    K.candle(-3.4, 2.5, 5.4, 15);
-    K.candle(3.4, 2.5, 8.2, 13);
-    K.candle(-3.4, 2.5, 12.6, 9);
-    K.cold(0, 1.4, 17.4, 11);
+    // Plumbing for the trade: a main run down the ceiling with drop-lines over
+    // every slab, so each of the dead has a tap of its own.
+    pipe(K, [-0.1, 3.72, 2], [-0.1, 3.72, 16], 0.13, K.mat.rust);
+    pipe(K, [-3.6, 3.5, 3], [3.6, 3.5, 3], 0.08);
+    for (const z of [4.3, 5.9, 7.8, 10.1, 13.0]) {
+      pipe(K, [-2.25, 3.6, z], [-2.25, 2.5, z], 0.05, K.mat.brass);
+      pipe(K, [2.25, 3.6, z], [2.25, 2.5, z], 0.05, K.mat.brass);
+    }
+    valve(K, -0.1, 3.4, 6.6, 0.26);
+    valve(K, -0.1, 3.4, 11.4, 0.22);
+    cables(K, [-3.5, 3.3, 9.4], [3.5, 3.3, 9.4], { n: 3, sag: 0.5 });
+
+    // the building labels itself, in a hand nobody living uses
+    glyphBand(K, { axis: "z", at: [-4.05, 1.05, 8], length: 11 });
+    glyphBand(K, { axis: "z", at: [4.05, 1.05, 9], length: 9, cold: true });
+
+    vent(K, 3.9, 1.1, 6.0, { w: 0.9, h: 0.6 });
+
+    // caged lamps instead of open flame -- they burn, but nothing is consumed
+    cageLamp(K, -3.35, 2.5, 5.4, { power: 17, range: 16, arm: 0.45 });
+    cageLamp(K, 3.35, 2.5, 8.2, { power: 15, range: 15, arm: -0.45 });
+    cageLamp(K, -3.35, 2.5, 12.6, { power: 11, range: 14, arm: 0.45 });
+    K.cold(0, 1.4, 17.4, 13);
+
+    // one thing in the room that is simply floating, and shouldn't be
+    suspended(K, 1.5, 2.35, 4.6, { r: 0.3 });
+    motes(K, { at: [0, 2.2, 9], spread: [3.2, 1.1, 5], count: 30 });
+
     K.camera(0, 1.62, 0.6, 0, 1.45, 12);
     K.drift(0.18, 0.55);
   },
@@ -121,12 +145,30 @@ const BUILDERS = {
     K.box(0.5, 2.5, 1.9, -3.5, 1.25, 8.5, K.mat.dark);
     K.box(0.5, 2.5, 1.9, 3.5, 1.25, 8.5, K.mat.dark);
 
-    // candles that burn without smoke and give no heat
-    K.candle(-3.1, 2.9, 2.5, 12);
-    K.candle(3.1, 2.9, 6.0, 12);
-    K.candle(-3.1, 2.9, 10.0, 11);
-    K.candle(3.1, 2.9, 14.0, 9);
-    K.cold(0, 1.4, 20.4, 9);
+    // The hall is the ceremonial face of an industrial building: the pipework
+    // is still here, it has just been given brass collars and made to look
+    // deliberate. A censer hangs in the middle of the room off nothing at all.
+    pipe(K, [-3.2, 4.3, -2], [-3.2, 4.3, 18], 0.1, K.mat.brass);
+    pipe(K, [3.2, 4.3, -2], [3.2, 4.3, 18], 0.1, K.mat.brass);
+    for (const z of [1.5, 5.0, 9.0, 13.0]) {
+      pipe(K, [-3.2, 4.3, z], [-3.2, 3.1, z], 0.05, K.mat.brass);
+      pipe(K, [3.2, 4.3, z], [3.2, 3.1, z], 0.05, K.mat.brass);
+    }
+    glyphBand(K, { axis: "z", at: [-3.36, 0.72, 8], length: 15, cold: true });
+    glyphBand(K, { axis: "z", at: [3.36, 0.72, 8], length: 15, cold: true });
+    glyphBand(K, { axis: "x", at: [0, 3.9, 17.6], length: 4 });
+
+    suspended(K, 0, 2.7, 7.5, { r: 0.42, cold: true });
+    motes(K, { at: [0, 2.4, 8], spread: [2.6, 1.3, 7], count: 34, cold: true });
+    leaningPillar(K, -2.9, 16.2, 4.6, 0.045);
+    leaningPillar(K, 2.9, 16.2, 4.6, -0.03);
+
+    // lamps that burn without smoke and give no heat
+    cageLamp(K, -3.1, 2.9, 2.5, { power: 14, range: 15 });
+    cageLamp(K, 3.1, 2.9, 6.0, { power: 14, range: 15 });
+    cageLamp(K, -3.1, 2.9, 10.0, { power: 13, range: 14 });
+    cageLamp(K, 3.1, 2.9, 14.0, { power: 11, range: 13 });
+    K.cold(0, 1.4, 20.4, 11);
     K.camera(0, 1.62, -1.6, 0, 1.7, 12);
     K.drift(0.3, 1.0);   // long room: needs more travel before parallax reads
   },
@@ -166,8 +208,21 @@ const BUILDERS = {
     K.many([0.16, 0.3, 0.24], K.mat.pale, [
       [-2.0, 2.28, 3.6], [-1.8, 2.28, 3.6], [-1.55, 2.28, 3.6, 0.3],
     ]);
-    K.candle(1.2, 1.55, 2.4, 8);
-    K.candle(-1.6, 2.4, 4.2, 5);
+    // The office runs on pneumatics: brass tubes swallow the paperwork into the
+    // ceiling and take it somewhere nobody in this building has ever been.
+    pipe(K, [1.75, 1.4, 4.5], [1.75, 3.2, 4.5], 0.11, K.mat.brass);
+    pipe(K, [1.75, 3.05, 4.5], [1.75, 3.05, 2.2], 0.11, K.mat.brass);
+    pipe(K, [-1.9, 2.2, 4.4], [-1.9, 3.2, 4.4], 0.09, K.mat.brass);
+    K.box(0.34, 0.3, 0.34, 1.75, 1.28, 4.5, K.mat.rust);   // the intake mouth
+    K.box(0.24, 0.06, 0.24, 1.75, 1.46, 4.5, K.mat.iron);
+    valve(K, 1.75, 2.35, 4.5, 0.19);
+    cables(K, [-2.1, 2.9, 1.2], [2.1, 2.9, 1.2], { n: 4, sag: 0.22 });
+    glyphBand(K, { axis: "x", at: [0, 2.75, 5.5], length: 3.4 });
+
+    // a lamp on a jointed arm, dragged over whatever is being read
+    cageLamp(K, 1.05, 1.72, 2.5, { power: 9, range: 9, arm: 0.55 });
+    cageLamp(K, -1.6, 2.5, 4.2, { power: 6, range: 8 });
+    motes(K, { at: [0.3, 1.9, 3.2], spread: [1.4, 0.7, 1.4], count: 12 });
     K.camera(-0.4, 1.6, 0.5, 0.2, 1.2, 3.2);
     K.drift(0.11, 0.3);   // cramped: close walls turn a little motion into a lot
   },
@@ -211,9 +266,25 @@ const BUILDERS = {
     K.many([0.08, 0.2, 0.08], K.mat.iron,
       [3.2, 5.0, 8.2, 10.4, 13.2].map((z) => [1.62, 2.6, z]));
 
-    K.candle(-1.5, 2.8, 3.0, 15);
-    K.candle(1.5, 2.8, 7.5, 13);
-    K.candle(-1.5, 2.8, 12.5, 11);
+    // The corridor is the building's spine: everything that has to get from one
+    // end to the other runs along its ceiling, badly, and has been repaired
+    // more than once by someone who did not care how it looked.
+    pipe(K, [-1.0, 3.68, 0], [-1.0, 3.68, 16], 0.12, K.mat.rust);
+    pipe(K, [-0.6, 3.5, 0], [-0.6, 3.5, 16], 0.07, K.mat.brass);
+    pipe(K, [0.9, 3.6, 0], [0.9, 3.6, 16], 0.09);
+    for (const z of [3.5, 8.0, 12.5]) valve(K, -1.0, 3.35, z, 0.2);
+    cables(K, [-1.5, 3.2, 2.0], [-1.5, 3.2, 6.0], { n: 3, sag: 0.3 });
+    cables(K, [-1.5, 3.2, 6.0], [-1.5, 3.2, 10.0], { n: 3, sag: 0.3 });
+    vent(K, -1.62, 0.7, 5.2, { w: 0.6, h: 0.45 });
+
+    // each niche is labelled from inside the stone
+    glyphBand(K, { axis: "z", at: [-1.38, 2.62, 8], length: 12, cold: true, step: 0.5 });
+    glyphBand(K, { axis: "z", at: [1.38, 1.52, 8], length: 12, cold: true, step: 0.5 });
+
+    cageLamp(K, -1.35, 2.8, 3.0, { power: 16, range: 14 });
+    cageLamp(K, 1.35, 2.8, 7.5, { power: 14, range: 13 });
+    cageLamp(K, -1.35, 2.8, 12.5, { power: 12, range: 12 });
+    motes(K, { at: [0, 2.0, 7], spread: [1.2, 1.0, 5], count: 18 });
     K.camera(0, 1.62, 0.4, 0, 1.5, 12);
     K.drift(0.14, 0.45);   // narrow: the walls are already close
   },
@@ -261,10 +332,30 @@ const BUILDERS = {
     K.box(0.44, 1.05, 0.3, 1.4, 1.42, 6.35, K.mat.dark);
     K.blob(0.17, 0.2, 0.17, 1.4, 2.06, 6.35, K.mat.dark);
     K.box(0.5, 0.12, 0.14, 1.4, 1.5, 6.0, K.mat.dark);   // arms, at the work
-    K.candle(1.5, 2.3, 8.0, 10);                          // the light he stands against
+    K.candle(1.5, 2.3, 8.0, 12);                          // the light he stands against
 
-    K.candle(-2.6, 2.6, 2.4, 14);
-    K.candle(2.7, 2.6, 4.6, 10);
+    // This is the machine room. Whatever the pump does, it does it to the
+    // bodies, and it has hoses running to every table to do it with.
+    machine(K, -2.7, 0, 7.4, { scale: 1.05 });
+    pipe(K, [-2.7, 2.5, 7.0], [-2.7, 2.5, 3.4], 0.07, K.mat.brass);
+    pipe(K, [-2.7, 2.5, 3.4], [-1.9, 2.5, 3.4], 0.07, K.mat.brass);
+    pipe(K, [-1.9, 2.5, 3.4], [-1.9, 1.35, 3.4], 0.05, K.mat.brass);
+    pipe(K, [-2.7, 2.8, 7.4], [1.4, 2.8, 7.4], 0.06, K.mat.brass);
+    pipe(K, [1.4, 2.8, 7.4], [1.4, 2.8, 5.4], 0.06, K.mat.brass);
+    pipe(K, [1.4, 2.8, 5.4], [1.4, 1.3, 5.4], 0.05, K.mat.brass);
+    pipe(K, [-3.2, 3.2, 1], [-3.2, 3.2, 8], 0.11, K.mat.rust);
+    cables(K, [-3.0, 2.9, 5.6], [3.0, 2.9, 5.6], { n: 4, sag: 0.4 });
+    vent(K, 3.2, 0.8, 7.4, { w: 1.0, h: 0.6 });
+    valve(K, 3.2, 2.0, 7.9, 0.3);
+
+    // the jars are lit from within, which is not how jars work
+    K.many([0.1, 0.16, 0.1], K.mat.glowCold,
+      [0, 1, 2, 3, 4, 5].map((i) => [-3.0 + i * 0.42, 2.05, 7.9]));
+    glyphBand(K, { axis: "x", at: [0, 0.35, 8.35], length: 5, cold: true });
+
+    cageLamp(K, -2.6, 2.7, 2.4, { power: 16, range: 13 });
+    cageLamp(K, 2.7, 2.7, 4.6, { power: 12, range: 12 });
+    motes(K, { at: [-1.0, 1.8, 5.5], spread: [2.6, 0.9, 2.6], count: 22, cold: true });
     K.camera(0.3, 1.62, 0.2, -0.3, 1.4, 5.5);
     K.drift(0.2, 0.6);
   },
@@ -296,9 +387,24 @@ const BUILDERS = {
     K.many([0.5, 0.07, 0.07], K.mat.iron, steps.filter((_, i) => i % 2 === 0)
       .map((s) => [s[0] * 1.42, s[1] + 0.68, s[2] * 1.42, s[3]]));
 
-    K.candle(-1.9, 3.2, -1.9, 15);
-    K.candle(1.8, 0.6, 1.8, 11);       // one further down, so the well has a middle
-    K.cold(0.6, -2.6, 0.9, 22);        // rain on stone, from below
+    // A chain hoist runs the full drop of the well, for whatever has to be
+    // brought up from the bottom. Pipes follow the spiral because there was
+    // nowhere else to put them.
+    pipe(K, [0, 4.2, 0], [0, -3.0, 0], 0.06, K.mat.iron);
+    K.many([0.055, 0.3, 0.055], K.mat.iron,
+      [3.6, 2.9, 2.2, 1.5, 0.8, 0.1, -0.6, -1.3, -2.0].map((y) => [0.5, y, -0.5]));
+    K.box(0.45, 0.3, 0.45, 0.5, -2.4, -0.5, K.mat.rust);      // the hook block
+    pipe(K, [-2.15, 3.6, -1.6], [-2.15, -2.6, -1.6], 0.09, K.mat.rust);
+    pipe(K, [2.15, 2.4, 1.6], [2.15, -2.6, 1.6], 0.07, K.mat.brass);
+    valve(K, -2.15, 1.0, -1.6, 0.24);
+    glyphBand(K, { axis: "z", at: [-2.3, 1.9, 0], length: 3.6, cold: true });
+    vent(K, 2.28, -1.4, -0.6, { w: 0.6, h: 0.4 });
+
+    cageLamp(K, -1.9, 3.2, -1.9, { power: 17, range: 12 });
+    cageLamp(K, 1.8, 0.6, 1.8, { power: 13, range: 10 });
+    K.cold(0.6, -2.6, 0.9, 26, 14);    // rain on stone, from below
+    // the motes here fall upward, which is the only clue that the drop is wrong
+    motes(K, { at: [0, 0.4, 0], spread: [1.9, 2.6, 1.9], count: 26, cold: true });
     K.camera(-1.2, 2.5, -1.5, 0.5, -1.0, 0.8);
     K.drift(0.16, 0.35);
   },
@@ -367,10 +473,34 @@ const BUILDERS = {
     K.box(4.0, 3.4, 0.08, 0, 1.75, zb + 2.1, K.mat.glowCold);
     K.cold(0, 2.2, zb + 2.4, s.gateUnlocked ? 46 : 30);
     if (s.gateUnlocked) K.cold(0, 1.2, zb + 0.5, 16);
+    // The loading floor: the most industrial room in the building, because it
+    // is the only one that has to move weight. A boiler, a crane, and enough
+    // pipework that the gate looks like an afterthought bolted to the end.
+    machine(K, -3.6, 0, 6.4, { scale: 1.35 });
+    pipe(K, [-3.6, 3.9, 6.4], [-3.6, 3.9, 1.0], 0.15, K.mat.rust);
+    pipe(K, [-3.6, 3.9, 1.0], [3.6, 3.9, 1.0], 0.15, K.mat.rust);
+    pipe(K, [3.6, 3.9, 1.0], [3.6, 3.9, 8.0], 0.12, K.mat.rust);
+    pipe(K, [-2.0, 4.1, 2.5], [-2.0, 4.1, 9.5], 0.07, K.mat.brass);
+    valve(K, 3.6, 3.5, 4.2, 0.34);
+    valve(K, -3.6, 3.5, 3.0, 0.28);
+    cables(K, [-4.2, 3.4, 3.4], [4.2, 3.4, 3.4], { n: 5, sag: 0.55 });
+    vent(K, -4.3, 1.0, 4.0, { w: 1.2, h: 0.7 });
+    vent(K, 4.3, 1.0, 8.2, { w: 1.0, h: 0.6 });
+
+    // a crane rail across the ceiling, with its trolley parked over the gate
+    K.box(0.28, 0.28, 9.5, 0.6, 4.05, 5.5, K.mat.iron);
+    K.box(0.9, 0.42, 0.7, 0.6, 3.75, 8.6, K.mat.rust);
+    K.many([0.05, 1.3, 0.05], K.mat.iron, [[0.45, 2.9, 8.6], [0.75, 2.9, 8.6]]);
+    K.box(0.5, 0.3, 0.4, 0.6, 2.15, 8.6, K.mat.iron);
+
+    glyphBand(K, { axis: "x", at: [0, 3.9, zb - 0.35], length: 5, cold: true });
+    glyphBand(K, { axis: "z", at: [-4.28, 2.2, 5], length: 7 });
+    motes(K, { at: [0, 2.0, 7], spread: [3.4, 1.2, 3.4], count: 26, cold: true });
+
     // warm fill near the camera so the near half of the room is legible too
-    K.candle(-4.2, 3.0, 1.8, 20);
-    K.candle(4.2, 3.0, 4.4, 17);
-    K.candle(-4.2, 3.0, 7.6, 13);
+    cageLamp(K, -4.2, 3.0, 1.8, { power: 22, range: 17, arm: 0.5 });
+    cageLamp(K, 4.2, 3.0, 4.4, { power: 19, range: 16, arm: -0.5 });
+    cageLamp(K, -4.2, 3.0, 7.6, { power: 15, range: 15, arm: 0.5 });
     K.camera(0, 1.62, 0.3, 0, 1.5, 9);
     K.drift(0.26, 0.85);
   },
@@ -458,6 +588,25 @@ const BUILDERS = {
       const a = -0.5 + (i / 150) * 2.2;
       ring.push([Math.cos(a) * 34 - 4, 22 + Math.sin(a) * 18, 8 + (i % 9) * 3.4]);
     }
+    // The city is the same building material as the Mortuary, just louder:
+    // pipework strung between the houses, cables across the street, signage
+    // burning in a script you cannot read, and something adrift above it all.
+    for (let i = 0; i < 4; i++) {
+      const z = 4 + i * 5.5;
+      cables(K, [-5.4, 6.2 + (i % 2), z], [5.4, 6.0 + (i % 2), z], { n: 3, sag: 0.9 });
+    }
+    pipe(K, [-5.3, 2.4, 3], [-5.3, 2.4, 21], 0.12, K.mat.rust);
+    pipe(K, [5.3, 3.0, 5], [5.3, 3.0, 23], 0.1, K.mat.rust);
+    for (const z of [7.5, 14.0, 19.5]) valve(K, -5.3, 2.4, z, 0.24);
+    vent(K, 5.2, 1.2, 9.0, { w: 1.0, h: 0.7 });
+
+    glyphBand(K, { axis: "z", at: [-5.42, 4.6, 9], length: 5 });
+    glyphBand(K, { axis: "z", at: [5.42, 5.2, 15], length: 4, cold: true });
+    glyphBand(K, { axis: "x", at: [0, 3.2, -2.9], length: 3.4, cold: true });  // over the door you left by
+
+    suspended(K, 2.2, 5.4, 12.0, { r: 0.5 });
+    motes(K, { at: [0, 3.0, 12], spread: [5, 2.4, 9], count: 40 });
+
     // it glows on its own; no lamp on earth reaches the far side of the ring
     K.many([2.4, 1.8, 2.4], K.mat.glowCold, ring);
     K.cold(0, 20, 16, 400, 70);          // the city's own sky-glow, coming down

@@ -86,6 +86,8 @@ export function createRenderer(mount) {
     iron: new THREE.MeshLambertMaterial({ color: "#3b3a38", flatShading: true }),
     wood: new THREE.MeshLambertMaterial({ color: "#5a4632", flatShading: true }),
     bronze: new THREE.MeshLambertMaterial({ color: "#7d6a3c", flatShading: true }),
+    brass: new THREE.MeshLambertMaterial({ color: "#9c7f42", flatShading: true }),
+    rust: new THREE.MeshLambertMaterial({ color: "#5e4130", flatShading: true }),
     pale: new THREE.MeshLambertMaterial({ color: "#9aa39a", flatShading: true }),
     dark: new THREE.MeshLambertMaterial({ color: "#241f1a", flatShading: true }),
     // Emissive: these carry their own light and so survive any distance, fog or
