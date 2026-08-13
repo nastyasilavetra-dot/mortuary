@@ -256,14 +256,12 @@ const BUILDERS = {
     K.many([0.05, 0.94, 0.07], K.mat.stone, lipV);
     K.many([0.05, 0.07, 1.24], K.mat.stone, lipH);
 
-    // the occupants: only the wrapped end of each shows past the lip
-    for (let z = 2; z < 14; z += 1.5) {
-      ends.push([-FACE + 0.07, 0.85, z], [FACE - 0.07, 1.95, z]);
-      if (z % 3 < 1.5) ends.push([-FACE + 0.07, 3.05, z]);
-      tags.push([-FACE + 0.13, 0.68, z + 0.3], [FACE - 0.13, 1.78, z + 0.3]);
-    }
-    K.many([0.14, 0.5, 0.92], K.mat.cloth, ends);
-    K.many([0.03, 0.14, 0.1], K.mat.pale, tags);
+    // The occupants are NOT drawn. Any part of a body that shows has to stand
+    // proud of the wall, and pale cloth standing proud of a wall under a lamp is
+    // a bright block no matter how it is shaped -- which is what you kept
+    // seeing. The niches read as filed and full from the lip and the dark alone,
+    // and the text says what is in them better than a lump of geometry could.
+    void ends; void tags;
 
     // the stairwell mouth: a cold draft and the smell of rain
     K.box(0.5, 2.4, 1.8, 1.85, 1.2, 9.0, K.mat.dark);
@@ -271,9 +269,11 @@ const BUILDERS = {
     K.box(0.16, 2.5, 0.16, 1.62, 1.25, 9.9, K.mat.stone);
     K.cold(2.3, 1.2, 9.0, 9);
 
-    // a lantern on a hook, and the hooks that hold nothing
-    K.box(0.1, 0.4, 0.1, -1.5, 2.5, 6.4, K.mat.iron);
-    K.cyl(0.14, 0.22, -1.5, 2.22, 6.4, K.mat.pale);
+    // a lantern on a hook, and the hooks that hold nothing. The hook is what
+    // holds it off the wall -- without one, a lantern is just another cube.
+    K.box(0.22, 0.06, 0.06, -1.5, 2.62, 6.4, K.mat.iron);
+    K.box(0.05, 0.34, 0.05, -1.42, 2.45, 6.4, K.mat.iron);
+    K.cyl(0.1, 0.2, -1.42, 2.2, 6.4, K.mat.glow);
     K.many([0.08, 0.2, 0.08], K.mat.iron,
       [3.2, 5.0, 8.2, 10.4, 13.2].map((z) => [1.62, 2.6, z]));
 
