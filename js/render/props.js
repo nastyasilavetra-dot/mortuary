@@ -133,17 +133,30 @@ export function motes(K, { at = [0, 2, 6], spread = [3, 1.5, 4], count = 26, col
 
 // A grille breathing something out. The steam is static geometry -- at this
 // resolution, through this dither, stillness reads as slowness, not as frozen.
-export function vent(K, x, y, z, { w = 0.8, h = 0.5, up = true } = {}) {
-  K.box(w, h, 0.12, x, y, z, K.mat.dark);
+// `axis` is the direction the grille's WIDTH runs. Getting this wrong turns a
+// vent through a side wall into a slab standing edge-on in the middle of the
+// room: w was always the X dimension, so on a wall facing +/-x the whole grille
+// jutted 0.3 into the floor space. `normal` points into the room.
+export function vent(K, x, y, z, { w = 0.8, h = 0.5, axis = "x", normal = 1 } = {}) {
+  // x,y,z is the WALL FACE; the grille is set back into the wall from there, so
+  // only its opening shows rather than a box standing on the surface
+  const flat = axis === "z";        // mounted on a wall that faces along x
+  if (flat) K.box(0.12, h, w, x - 0.06 * normal, y, z, K.mat.dark);
+  else K.box(w, h, 0.12, x, y, z - 0.06 * normal, K.mat.dark);
+
   const bars = [];
-  for (let i = 0; i < 5; i++) bars.push([x, y - h / 2 + 0.08 + i * (h / 5.5), z - 0.02]);
-  K.many([w * 0.92, 0.045, 0.06], K.mat.iron, bars);
+  for (let i = 0; i < 5; i++) {
+    const by = y - h / 2 + 0.08 + i * (h / 5.5);
+    bars.push(flat ? [x + 0.03 * normal, by, z] : [x, by, z + 0.03 * normal]);
+  }
+  K.many(flat ? [0.05, 0.045, w * 0.92] : [w * 0.92, 0.045, 0.05], K.mat.iron, bars);
   // No steam. It was twenty-two pale cubes hanging in the air, and at this
   // resolution a cube of pale material is a cube of pale material however you
   // arrange it -- these were the blocks in the corridor. What a vent needs to
   // read as a vent is the grille and a stain, not a cloud made of boxes.
-  K.box(w * 1.5, h * 2.2, 0.015, x, y + h * 0.9, z - 0.07, K.mat.dark);
-  void up;
+  // the stain it has breathed onto the wall above itself, lying ON the surface
+  if (flat) K.box(0.012, h * 2.0, w * 1.3, x + 0.012 * normal, y + h * 0.9, z, K.mat.dark);
+  else K.box(w * 1.3, h * 2.0, 0.012, x, y + h * 0.9, z + 0.012 * normal, K.mat.dark);
 }
 
 // A bundle of cabling sagging between two brackets.

@@ -93,7 +93,7 @@ const BUILDERS = {
     glyphBand(K, { axis: "z", at: [-3.98, 1.05, 8], length: 11, normal: 1 });
     glyphBand(K, { axis: "z", at: [3.98, 1.05, 9], length: 9, cold: true, normal: -1 });
 
-    vent(K, 3.9, 1.1, 6.0, { w: 0.9, h: 0.6 });
+    vent(K, 4.0, 1.1, 6.0, { w: 0.9, h: 0.6, axis: "z", normal: -1 });
 
     // caged lamps instead of open flame -- they burn, but nothing is consumed
     cageLamp(K, -3.35, 2.5, 5.4, { power: 17, range: 16, arm: 0.45 });
@@ -326,7 +326,7 @@ const BUILDERS = {
     for (const z of [3.5, 8.0, 12.5]) valve(K, -1.0, 3.35, z, 0.2);
     cables(K, [-1.5, 3.2, 2.0], [-1.5, 3.2, 6.0], { n: 3, sag: 0.3 });
     cables(K, [-1.5, 3.2, 6.0], [-1.5, 3.2, 10.0], { n: 3, sag: 0.3 });
-    vent(K, -1.62, 0.7, 5.2, { w: 0.6, h: 0.45 });
+    vent(K, -1.6, 0.11, 4.0, { w: 0.62, h: 0.4, axis: "z", normal: 1 });
 
     // each niche is labelled from inside the stone
     glyphBand(K, { axis: "z", at: [-1.58, 2.62, 8], length: 12, cold: true, step: 0.5, normal: 1 });
@@ -396,7 +396,7 @@ const BUILDERS = {
     pipe(K, [1.4, 2.8, 5.4], [1.4, 1.3, 5.4], 0.05, K.mat.brass);
     pipe(K, [-3.2, 3.2, 1], [-3.2, 3.2, 8], 0.11, K.mat.rust);
     cables(K, [-3.0, 2.9, 5.6], [3.0, 2.9, 5.6], { n: 4, sag: 0.4 });
-    vent(K, 3.2, 0.8, 7.4, { w: 1.0, h: 0.6 });
+    vent(K, 3.3, 0.8, 7.4, { w: 1.0, h: 0.6, axis: "z", normal: -1 });
     valve(K, 3.2, 2.0, 7.9, 0.3);
 
     // the jars are lit from within, which is not how jars work
@@ -449,7 +449,7 @@ const BUILDERS = {
     pipe(K, [2.15, 2.4, 1.6], [2.15, -2.6, 1.6], 0.07, K.mat.brass);
     valve(K, -2.15, 1.0, -1.6, 0.24);
     glyphBand(K, { axis: "z", at: [-2.18, 1.9, 0], length: 3.6, cold: true, normal: 1 });
-    vent(K, 2.28, -1.4, -0.6, { w: 0.6, h: 0.4 });
+    vent(K, 2.2, -1.4, -0.6, { w: 0.6, h: 0.4, axis: "z", normal: -1 });
 
     cageLamp(K, -1.9, 3.2, -1.9, { power: 17, range: 12 });
     cageLamp(K, 1.8, 0.6, 1.8, { power: 13, range: 10 });
@@ -535,8 +535,8 @@ const BUILDERS = {
     valve(K, 3.6, 3.5, 4.2, 0.34);
     valve(K, -3.6, 3.5, 3.0, 0.28);
     cables(K, [-4.2, 3.4, 3.4], [4.2, 3.4, 3.4], { n: 5, sag: 0.55 });
-    vent(K, -4.3, 1.0, 4.0, { w: 1.2, h: 0.7 });
-    vent(K, 4.3, 1.0, 8.2, { w: 1.0, h: 0.6 });
+    vent(K, -4.3, 1.0, 4.0, { w: 1.2, h: 0.7, axis: "z", normal: 1 });
+    vent(K, 4.3, 1.0, 8.2, { w: 1.0, h: 0.6, axis: "z", normal: -1 });
 
     // a crane rail across the ceiling, with its trolley parked over the gate
     K.box(0.28, 0.28, 9.5, 0.6, 4.05, 5.5, K.mat.iron);
@@ -649,7 +649,7 @@ const BUILDERS = {
     pipe(K, [-5.3, 2.4, 3], [-5.3, 2.4, 21], 0.12, K.mat.rust);
     pipe(K, [5.3, 3.0, 5], [5.3, 3.0, 23], 0.1, K.mat.rust);
     for (const z of [7.5, 14.0, 19.5]) valve(K, -5.3, 2.4, z, 0.24);
-    vent(K, 5.2, 1.2, 9.0, { w: 1.0, h: 0.7 });
+    vent(K, 5.5, 1.2, 9.0, { w: 1.0, h: 0.7, axis: "z", normal: -1 });
 
     glyphBand(K, { axis: "z", at: [-5.46, 4.6, 9], length: 5, normal: 1 });
     glyphBand(K, { axis: "z", at: [5.46, 5.2, 15], length: 4, cold: true, normal: -1 });
