@@ -4,9 +4,8 @@ Measured from an exported lineage (10 model-driven lives, 3 Husk, 209 turns), wi
 `node tools/lineage-report.mjs <lineage.json>`. Re-run it after any change here; the
 number to watch is the share of turns spent on nothing.
 
-**27% of all turns went on nothing.** Who that belongs to is a design question, not a
-measurement — see "the open question" below, and note that the first version of this file
-got it badly wrong by assuming the answer.
+**27% of all turns went on nothing.** The rule about who pays for that is settled — see
+below — and it is not the one this file first assumed.
 
 | what happened | turns |
 |---|---|
@@ -51,30 +50,44 @@ whole budget of the reply eaten by thinking aloud.
 
 **Raw API noise reached the player.** One life logged 36 error entries, another 21.
 
-## The open question — the author's call, not the implementer's
+## The rule, settled
 
-**What does a turn get charged for?** This is a rule of the world, not a bug. The two
-positions on record:
+**The world charges for everything. There are no exceptions, including for its own
+defects.** A reply that produces no action spends a move. A reply eaten by 813 words of
+reasoning spends a move. An action the parser has no verb for spends a move. The turn
+budget IS the mortality — it stands in for a context limit — and a mind that spends its
+output thinking instead of acting has spent that part of its life, which the game should
+record rather than forgive.
 
-*Charge for everything the life does and fails to do.* The turn budget IS the mortality;
-it stands in for a context limit. A model that spends its output on 813 words of reasoning
-and never says what it does has spent that moment of its life on thinking instead of
-acting, and the game should record that honestly. Forgiving it flattens every model toward
-equal competence — a weak model gets unlimited retries until something parses, and its 25
-moves become 25 *successful* moves, which is not a life. This is the author's position and
-it is the stronger one.
+The author's framing, which decides it: *"They can still make stupid decisions. I don't
+think we need to be an insurance agency for them."*
 
-*Charge for everything except what the world mishears.* Narrow version: our own text
-executed as an action, and correctly-formed actions the parser has no verb for, are
-defects in the Mortuary rather than facts about the mind. That is ~13 turns of the 57.
+Forgiveness would flatten every model toward equal competence — a weak one would get
+unlimited retries until something parsed, and its 25 moves would become 25 *successful*
+moves, which is not a life.
 
-Nothing below should be built until this is settled.
+**But the world owes them room to act.** The obligation this creates is the opposite of
+leniency: if the Mortuary is going to charge for everything, it must be rich enough that a
+sensible action is usually a possible one. So the standing task is not to soften the
+penalty but to widen the world:
 
-## Fixes that follow whichever way it goes
+> **Mine every lineage export for what lives TRIED to do, and build the good ones.**
+> `turn the page of the ledger`, `run to the gate`, `proceed downstairs`, `press the key
+> into the eye-shaped keyhole` — these are not errors, they are a specification, written
+> by the only authors who matter here. Each export is a list of the affordances the world
+> is missing. Add verbs, add objects, add responses; then charge full price for
+> everything, without apology.
 
-1. **Stop executing our own scaffolding.** Moderation watermarks and echoed format
-   templates must never become actions. (5 turns)
-2. **Widen the verb list** — turn, run, proceed, push, pull, insert, use X on Y. (~8 turns)
+## The work
+
+1. **Widen the world from the logs.** The standing task above: harvest attempted actions
+   and objects from every export, implement the sensible ones. Start with turn, run,
+   proceed, push, pull, insert, "use X on Y", and the eye-shaped keyhole as a thing that
+   can actually be used.
+2. **Stop executing our own scaffolding.** Moderation watermarks and echoed format
+   templates must never become *actions* — not to refund the turn, which is still spent,
+   but because running a provider's watermark as a move is the game hallucinating, not the
+   model choosing.
 3. **Restate the exits every turn**, as a short line the life always sees. Most of the 15
    movement failures follow from exits appearing once in prose and never again.
 4. **Give the life a one-line state header**: where it is, what it carries. It is asked to

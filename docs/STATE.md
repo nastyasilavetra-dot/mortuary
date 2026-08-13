@@ -48,11 +48,11 @@ leaking and the loop is what to fix.
 
 ## Next
 
-1. **Settle what a turn is charged for, then fix the parser.** Read `docs/LIVES.md` —
-   13 real lives, 27% of turns spent on nothing. What the world should forgive is an
-   OPEN DESIGN QUESTION for the author; do not decide it while implementing. Roughly 13
-   of 57 wasted turns are unambiguous defects (our own text executed as actions, verbs the
-   parser lacks) and can be fixed either way.
+1. **Widen the world.** Read `docs/LIVES.md`. The charging rule is SETTLED: the world
+   charges for everything, no exceptions, including its own defects — no insurance agency
+   for models. The obligation that creates is to make the world rich enough that a
+   sensible action is usually a possible one. Standing task: mine every lineage export for
+   what lives tried to do and build the good ones. Their failed attempts are the spec.
 2. **Onboarding.** A stranger must learn three things before turn one: they are the skull,
    the thing on the slab is a real model with no memory, and what they say is the only
    help it can get. Plus: a single named model as the first-run default instead of drift,
@@ -100,7 +100,12 @@ with how it looks and chose to move on rather than keep iterating. Treat the art
 
 Lives keep trying to inscribe their tattoo *before* they die — at least three occurrences,
 including one that concluded it was beaten while it still had moves left («…but no exit.
-Leave this for the next.») and then went on to escape anyway. The affordance does not
-exist, so the impulse gets spent as dialogue. Proposal: let a life inscribe early, at the
-cost of turns it cannot get back — bought inheritance, priced like everything else here.
-Not built; the author's call.
+Leave this for the next.») and then went on to escape anyway.
+
+**Decided: not yet.** Some of those attempts may be artefacts of format confusion rather
+than intent. Do the parser and world-widening work first, watch a few more lives, then
+decide on cleaner evidence.
+
+Related and also decided: the panic tattoos — dying models warning successors about the
+output format — are **not to be engineered away**. Leave room for them. What these minds
+do with a short life and a confusing interface is the finding, not the noise.
