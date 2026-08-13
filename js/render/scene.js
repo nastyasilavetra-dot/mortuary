@@ -28,6 +28,7 @@ const FRAG = /* glsl */ `
   uniform float uGrey;    // 0 alive .. 1 the grey pouring in
   uniform float uFade;    // 1 = black, for cuts between rooms
   uniform float uFlare;   // brief warmth when something happens
+  uniform float uLift;    // shadow lift; see the note in main()
   varying vec2 vUv;
 
   float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
@@ -38,6 +39,13 @@ const FRAG = /* glsl */ `
     // perceptual middle of the image collapses into the darkest tone
     vec3 src = pow(texture2D(tDiffuse, vUv).rgb, vec3(0.4545));
     float lum = dot(src, vec3(0.31, 0.55, 0.14)) * (1.0 + uFlare * 0.5);
+
+    // Lit stone lands around 0.2 here, and a five-tone quantiser rounds that
+    // straight down into near-black -- so the whole middle of the picture (all
+    // the pipework, the machines, the cages) disappeared and only the emissive
+    // props survived, reading as glowing cubes floating in the dark. This lift
+    // fills the mid-tones. It is the difference between "unlit" and "dim".
+    lum = pow(clamp(lum, 0.0, 1.0), uLift);
 
     // As a life runs out the edges close first. While it is alive this must
     // stay nearly invisible -- a strong vignette at full health just reads as
@@ -95,6 +103,13 @@ export function createRenderer(mount) {
     // a point light alone cannot make the thing itself look like it is shining.
     glow: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#f0d8a0", emissiveIntensity: 1 }),
     glowCold: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#b9cbe8", emissiveIntensity: 1 }),
+    // Dimmer emissives for things that should read as *marks on a surface*
+    // rather than as lights: glyph-bands and motes. At full brightness they hit
+    // the top palette tone and float free of everything around them.
+    // tuned to land one tone above lit stone and one below the lamps, so they
+    // read as marks on a surface rather than as lights floating free of it
+    glowSoft: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#a89058", emissiveIntensity: 1 }),
+    glowSoftCold: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#7d90ad", emissiveIntensity: 1 }),
   };
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const shroudGeo = new THREE.SphereGeometry(1, 9, 6);
@@ -192,6 +207,11 @@ export function createRenderer(mount) {
     uGrey: { value: 0 },
     uFade: { value: 1 },
     uFlare: { value: 0 },
+    // 0.7 is the knee: low enough that pipework and lit stone separate into the
+    // mid-tone instead of both collapsing to "dark", high enough that true
+    // shadow still dithers down to black. Checked against a table of the actual
+    // surface luminances in these rooms rather than guessed.
+    uLift: { value: 0.7 },
   };
   const postMat = new THREE.ShaderMaterial({
     uniforms,

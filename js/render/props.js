@@ -66,21 +66,25 @@ export function glyphBand(K, { axis = "z", at = [0, 1.2, 0], length = 6, cold = 
     marks.push(axis === "z" ? [x, y, z + d] : [x + d, y, z]);
   }
   const s = axis === "z" ? [0.03, 0.13, 0.11] : [0.11, 0.13, 0.03];
-  K.many(s, cold ? K.mat.glowCold : K.mat.glow, marks);
+  K.many(s, cold ? K.mat.glowSoftCold : K.mat.glowSoft, marks);
 }
 
 // Motes of light hanging in the air, drifting nowhere. The cheapest possible
 // signal that the physics here is not yours.
 export function motes(K, { at = [0, 2, 6], spread = [3, 1.5, 4], count = 26, cold = false }) {
   const pts = [];
-  for (let i = 0; i < count; i++) {
+  // halved and shrunk: at this resolution a mote is 1-2 pixels, and any more of
+  // them than this stops reading as dust in the air and starts reading as a
+  // scatter of little squares laid over the picture
+  const n = Math.max(4, Math.round(count * 0.55));
+  for (let i = 0; i < n; i++) {
     pts.push([
       at[0] + (Math.random() - 0.5) * spread[0] * 2,
       at[1] + (Math.random() - 0.5) * spread[1] * 2,
       at[2] + (Math.random() - 0.5) * spread[2] * 2,
     ]);
   }
-  K.many([0.045, 0.045, 0.045], cold ? K.mat.glowCold : K.mat.glow, pts);
+  K.many([0.03, 0.03, 0.03], cold ? K.mat.glowSoftCold : K.mat.glowSoft, pts);
 }
 
 // A grille breathing something out. The steam is static geometry -- at this

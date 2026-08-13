@@ -46,7 +46,7 @@ function slabWithBody(K, x, z, shrouded) {
 const BUILDERS = {
   // ---------------------------------------------------------------- prep
   prep(K, s) {
-    K.fog(0.085); K.ambient(1.1);
+    K.fog(0.085); K.ambient(1.4);
     shell(K, { w: 8.4, d: 18, doorAt: 0, doorW: 1.8, doorH: 2.6 });
     ribs(K, { w: 8.4, d: 18 });
     for (const z of [4.3, 5.9, 7.8, 10.1, 13.0]) {
@@ -109,7 +109,7 @@ const BUILDERS = {
 
   // ---------------------------------------------------------------- hall
   hall(K, s) {
-    K.fog(0.07); K.ambient(1.0);
+    K.fog(0.07); K.ambient(1.55);
     shell(K, { w: 7, d: 22, h: 4.6, z0: -3, doorAt: 0, doorW: 1.7, doorH: 2.7 });
     ribs(K, { w: 7, d: 22, h: 4.6, z0: -3, every: 3.6 });
 
@@ -175,7 +175,7 @@ const BUILDERS = {
 
   // -------------------------------------------------------------- office
   office(K, s) {
-    K.fog(0.1); K.ambient(1.2);
+    K.fog(0.1); K.ambient(1.5);
     shell(K, { w: 4.6, d: 5.4, h: 3.2, z0: -1 });
     // the only door is west, behind and to the left
     K.box(0.5, 2.4, 1.7, -2.3, 1.2, 0.2, K.mat.dark);
