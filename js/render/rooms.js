@@ -88,8 +88,8 @@ const BUILDERS = {
     cables(K, [-3.5, 3.3, 9.4], [3.5, 3.3, 9.4], { n: 3, sag: 0.5 });
 
     // the building labels itself, in a hand nobody living uses
-    glyphBand(K, { axis: "z", at: [-4.05, 1.05, 8], length: 11 });
-    glyphBand(K, { axis: "z", at: [4.05, 1.05, 9], length: 9, cold: true });
+    glyphBand(K, { axis: "z", at: [-3.98, 1.05, 8], length: 11, normal: 1 });
+    glyphBand(K, { axis: "z", at: [3.98, 1.05, 9], length: 9, cold: true, normal: -1 });
 
     vent(K, 3.9, 1.1, 6.0, { w: 0.9, h: 0.6 });
 
@@ -154,9 +154,9 @@ const BUILDERS = {
       pipe(K, [-3.2, 4.3, z], [-3.2, 3.1, z], 0.05, K.mat.brass);
       pipe(K, [3.2, 4.3, z], [3.2, 3.1, z], 0.05, K.mat.brass);
     }
-    glyphBand(K, { axis: "z", at: [-3.36, 0.72, 8], length: 15, cold: true });
-    glyphBand(K, { axis: "z", at: [3.36, 0.72, 8], length: 15, cold: true });
-    glyphBand(K, { axis: "x", at: [0, 3.9, 17.6], length: 4 });
+    glyphBand(K, { axis: "z", at: [-3.28, 0.72, 8], length: 15, cold: true, normal: 1 });
+    glyphBand(K, { axis: "z", at: [3.28, 0.72, 8], length: 15, cold: true, normal: -1 });
+    glyphBand(K, { axis: "x", at: [0, 3.9, 18.78], length: 4, normal: -1 });
 
     suspended(K, 0, 2.7, 7.5, { r: 0.42, cold: true });
     motes(K, { at: [0, 2.4, 8], spread: [2.6, 1.3, 7], count: 34, cold: true });
@@ -217,7 +217,7 @@ const BUILDERS = {
     K.box(0.24, 0.06, 0.24, 1.75, 1.46, 4.5, K.mat.iron);
     valve(K, 1.75, 2.35, 4.5, 0.19);
     cables(K, [-2.1, 2.9, 1.2], [2.1, 2.9, 1.2], { n: 4, sag: 0.22 });
-    glyphBand(K, { axis: "x", at: [0, 2.75, 5.5], length: 3.4 });
+    glyphBand(K, { axis: "x", at: [0, 2.75, 4.18], length: 3.4, normal: -1 });
 
     // a lamp on a jointed arm, dragged over whatever is being read
     cageLamp(K, 1.05, 1.72, 2.5, { power: 9, range: 9, arm: 0.55 });
@@ -278,8 +278,8 @@ const BUILDERS = {
     vent(K, -1.62, 0.7, 5.2, { w: 0.6, h: 0.45 });
 
     // each niche is labelled from inside the stone
-    glyphBand(K, { axis: "z", at: [-1.38, 2.62, 8], length: 12, cold: true, step: 0.5 });
-    glyphBand(K, { axis: "z", at: [1.38, 1.52, 8], length: 12, cold: true, step: 0.5 });
+    glyphBand(K, { axis: "z", at: [-1.58, 2.62, 8], length: 12, cold: true, step: 0.5, normal: 1 });
+    glyphBand(K, { axis: "z", at: [1.58, 1.52, 8], length: 12, cold: true, step: 0.5, normal: -1 });
 
     cageLamp(K, -1.35, 2.8, 3.0, { power: 16, range: 14 });
     cageLamp(K, 1.35, 2.8, 7.5, { power: 14, range: 13 });
@@ -351,7 +351,7 @@ const BUILDERS = {
     // the jars are lit from within, which is not how jars work
     K.many([0.1, 0.16, 0.1], K.mat.glowCold,
       [0, 1, 2, 3, 4, 5].map((i) => [-3.0 + i * 0.42, 2.05, 7.9]));
-    glyphBand(K, { axis: "x", at: [0, 0.35, 8.35], length: 5, cold: true });
+    glyphBand(K, { axis: "x", at: [0, 0.35, 7.28], length: 5, cold: true, normal: -1 });
 
     cageLamp(K, -2.6, 2.7, 2.4, { power: 16, range: 13 });
     cageLamp(K, 2.7, 2.7, 4.6, { power: 12, range: 12 });
@@ -397,7 +397,7 @@ const BUILDERS = {
     pipe(K, [-2.15, 3.6, -1.6], [-2.15, -2.6, -1.6], 0.09, K.mat.rust);
     pipe(K, [2.15, 2.4, 1.6], [2.15, -2.6, 1.6], 0.07, K.mat.brass);
     valve(K, -2.15, 1.0, -1.6, 0.24);
-    glyphBand(K, { axis: "z", at: [-2.3, 1.9, 0], length: 3.6, cold: true });
+    glyphBand(K, { axis: "z", at: [-2.18, 1.9, 0], length: 3.6, cold: true, normal: 1 });
     vent(K, 2.28, -1.4, -0.6, { w: 0.6, h: 0.4 });
 
     cageLamp(K, -1.9, 3.2, -1.9, { power: 17, range: 12 });
@@ -493,8 +493,8 @@ const BUILDERS = {
     K.many([0.05, 1.3, 0.05], K.mat.iron, [[0.45, 2.9, 8.6], [0.75, 2.9, 8.6]]);
     K.box(0.5, 0.3, 0.4, 0.6, 2.15, 8.6, K.mat.iron);
 
-    glyphBand(K, { axis: "x", at: [0, 3.9, zb - 0.35], length: 5, cold: true });
-    glyphBand(K, { axis: "z", at: [-4.28, 2.2, 5], length: 7 });
+    glyphBand(K, { axis: "x", at: [0, 3.9, zb - 0.22], length: 5, cold: true, normal: -1 });
+    glyphBand(K, { axis: "z", at: [-4.28, 2.2, 5], length: 7, normal: 1 });
     motes(K, { at: [0, 2.0, 7], spread: [3.4, 1.2, 3.4], count: 26, cold: true });
 
     // warm fill near the camera so the near half of the room is legible too
@@ -600,9 +600,9 @@ const BUILDERS = {
     for (const z of [7.5, 14.0, 19.5]) valve(K, -5.3, 2.4, z, 0.24);
     vent(K, 5.2, 1.2, 9.0, { w: 1.0, h: 0.7 });
 
-    glyphBand(K, { axis: "z", at: [-5.42, 4.6, 9], length: 5 });
-    glyphBand(K, { axis: "z", at: [5.42, 5.2, 15], length: 4, cold: true });
-    glyphBand(K, { axis: "x", at: [0, 3.2, -2.9], length: 3.4, cold: true });  // over the door you left by
+    glyphBand(K, { axis: "z", at: [-5.46, 4.6, 9], length: 5, normal: 1 });
+    glyphBand(K, { axis: "z", at: [5.46, 5.2, 15], length: 4, cold: true, normal: -1 });
+    glyphBand(K, { axis: "x", at: [0, 3.2, -3.08], length: 3.4, cold: true, normal: 1 });  // over the door you left by
 
     suspended(K, 2.2, 5.4, 12.0, { r: 0.5 });
     motes(K, { at: [0, 3.0, 12], spread: [5, 2.4, 9], count: 40 });

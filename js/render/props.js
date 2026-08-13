@@ -54,7 +54,11 @@ export function cageLamp(K, x, y, z, { warm = true, power = 15, range = 15, arm 
 
 // A band of small marks set into stone and lit from inside it. The building is
 // labelled everywhere, in a hand nobody living uses.
-export function glyphBand(K, { axis = "z", at = [0, 1.2, 0], length = 6, cold = false, step = 0.34 }) {
+// `at` must be the mark plane, sitting a hair PROUD of the surface it belongs
+// to; `normal` is the direction that surface faces (into the room). Get either
+// wrong and the band either buries itself in the stone or hangs in mid-air as a
+// row of glowing chips -- which is precisely what it did.
+export function glyphBand(K, { axis = "z", at = [0, 1.2, 0], length = 6, cold = false, step = 0.34, normal = 1 }) {
   const marks = [];
   const [x, y, z] = at;
   const n = Math.floor(length / step);
@@ -66,6 +70,10 @@ export function glyphBand(K, { axis = "z", at = [0, 1.2, 0], length = 6, cold = 
     marks.push(axis === "z" ? [x, y, z + d] : [x + d, y, z]);
   }
   const s = axis === "z" ? [0.03, 0.13, 0.11] : [0.11, 0.13, 0.03];
+  // a recessed plate behind them, so the marks are cut INTO something
+  const back = 0.03 * normal;
+  if (axis === "z") K.box(0.02, 0.3, length + 0.24, x - back, y, z, K.mat.dark);
+  else K.box(length + 0.24, 0.3, 0.02, x, y, z - back, K.mat.dark);
   K.many(s, cold ? K.mat.glowSoftCold : K.mat.glowSoft, marks);
 }
 
@@ -76,7 +84,7 @@ export function motes(K, { at = [0, 2, 6], spread = [3, 1.5, 4], count = 26, col
   // halved and shrunk: at this resolution a mote is 1-2 pixels, and any more of
   // them than this stops reading as dust in the air and starts reading as a
   // scatter of little squares laid over the picture
-  const n = Math.max(4, Math.round(count * 0.55));
+  const n = Math.max(3, Math.round(count * 0.38));
   for (let i = 0; i < n; i++) {
     pts.push([
       at[0] + (Math.random() - 0.5) * spread[0] * 2,
@@ -84,7 +92,7 @@ export function motes(K, { at = [0, 2, 6], spread = [3, 1.5, 4], count = 26, col
       at[2] + (Math.random() - 0.5) * spread[2] * 2,
     ]);
   }
-  K.many([0.03, 0.03, 0.03], cold ? K.mat.glowSoftCold : K.mat.glowSoft, pts);
+  K.many([0.022, 0.022, 0.022], cold ? K.mat.glowSoftCold : K.mat.glowSoft, pts);
 }
 
 // A grille breathing something out. The steam is static geometry -- at this
