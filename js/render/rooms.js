@@ -232,27 +232,38 @@ const BUILDERS = {
     K.fog(0.082); K.ambient(1.25);
     shell(K, { w: 3.6, d: 17, doorAt: 0, doorW: 1.5, doorH: 2.4 });
 
-    // wall-niches, each holding a body filed like a document
-    const niches = [];
+    // Wall-niches, each holding a body filed like a document.
+    //
+    // These used to be solid boxes centred at 1.62 -- a wall face is at 1.60,
+    // so they stood 0.23 PROUD of it, with the shrouds sticking out 0.27 in
+    // front of that. Lit from the side they read as cubes stuck to the wall.
+    // Without CSG there is no hole to cut, so the recess is faked the way a
+    // relief does it: a dark plate flush with the wall, a stone lip around it
+    // that catches the light, and only the end of the shroud showing.
+    const FACE = 1.595;
+    const plates = [], lipV = [], lipH = [], ends = [], tags = [];
     for (let z = 2; z < 14; z += 1.5) {
       for (const y of [0.85, 1.95, 3.05]) {
-        niches.push([-1.62, y, z]);
-        niches.push([1.62, y, z]);
+        for (const side of [-1, 1]) {
+          const x = FACE * side;
+          plates.push([x, y, z]);
+          lipV.push([x - 0.012 * side, y, z - 0.6], [x - 0.012 * side, y, z + 0.6]);
+          lipH.push([x - 0.012 * side, y - 0.44, z], [x - 0.012 * side, y + 0.44, z]);
+        }
       }
     }
-    K.many([0.5, 0.82, 1.15], K.mat.dark, niches);
-    for (let z = 2; z < 14; z += 1.5) {
-      K.blob(0.22, 0.26, 0.5, -1.55, 0.85, z, K.mat.cloth);
-      K.blob(0.22, 0.26, 0.5, 1.55, 1.95, z, K.mat.cloth);
-      if (z % 3 < 1.5) K.blob(0.22, 0.26, 0.5, -1.55, 3.05, z, K.mat.cloth);
-    }
+    K.many([0.02, 0.86, 1.18], K.mat.dark, plates);
+    K.many([0.05, 0.94, 0.07], K.mat.stone, lipV);
+    K.many([0.05, 0.07, 1.24], K.mat.stone, lipH);
 
-    // every body is tagged at the ankle. The tags are numbered, not named.
-    const tags = [];
+    // the occupants: only the wrapped end of each shows past the lip
     for (let z = 2; z < 14; z += 1.5) {
-      tags.push([-1.42, 0.7, z + 0.42], [1.42, 1.8, z + 0.42]);
+      ends.push([-FACE + 0.07, 0.85, z], [FACE - 0.07, 1.95, z]);
+      if (z % 3 < 1.5) ends.push([-FACE + 0.07, 3.05, z]);
+      tags.push([-FACE + 0.13, 0.68, z + 0.3], [FACE - 0.13, 1.78, z + 0.3]);
     }
-    K.many([0.12, 0.16, 0.02], K.mat.pale, tags);
+    K.many([0.14, 0.5, 0.92], K.mat.cloth, ends);
+    K.many([0.03, 0.14, 0.1], K.mat.pale, tags);
 
     // the stairwell mouth: a cold draft and the smell of rain
     K.box(0.5, 2.4, 1.8, 1.85, 1.2, 9.0, K.mat.dark);

@@ -59,22 +59,49 @@ export function cageLamp(K, x, y, z, { warm = true, power = 15, range = 15, arm 
 // wrong and the band either buries itself in the stone or hangs in mid-air as a
 // row of glowing chips -- which is precisely what it did.
 export function glyphBand(K, { axis = "z", at = [0, 1.2, 0], length = 6, cold = false, step = 0.34, normal = 1 }) {
-  const marks = [];
   const [x, y, z] = at;
   const n = Math.floor(length / step);
+
+  // A glyph made of ONE box can only ever look like a rectangle. Each mark is
+  // built from two or three strokes instead -- an upright, a bar, a dot -- in a
+  // combination chosen deterministically per position, so the band reads as
+  // characters rather than as a dashed line. Strokes are grouped by shape so
+  // the whole band is still three draw calls.
+  const PATTERNS = [
+    [["v", 0, 0], ["h", 0.055, 0.02]],
+    [["v", -0.02, -0.03], ["v", 0.01, 0.03], ["h", 0.06, 0]],
+    [["h", 0.05, 0], ["h", -0.05, 0.01], ["d", 0, -0.03]],
+    [["v", -0.01, 0], ["d", 0.07, 0.01]],
+    [["h", 0.055, 0], ["h", -0.045, 0], ["v", 0, 0.035]],
+    [["d", 0.05, 0], ["v", -0.02, 0]],
+    [["v", 0, -0.025], ["h", -0.05, 0.02], ["d", 0.06, 0.02]],
+  ];
+
+  const up = [], bar = [], dot = [];
   for (let i = 0; i < n; i++) {
     // irregular on purpose: evenly spaced marks read as decoration, uneven
     // ones read as writing
     if (i % 7 === 3 || i % 11 === 5) continue;
     const d = i * step - length / 2;
-    marks.push(axis === "z" ? [x, y, z + d] : [x + d, y, z]);
+    const p = PATTERNS[(i * 2654435761) % PATTERNS.length];
+    for (const [kind, dv, du] of p) {
+      const px = axis === "z" ? x : x + d + du;
+      const pz = axis === "z" ? z + d + du : z;
+      const pt = [px, y + dv, pz];
+      (kind === "v" ? up : kind === "h" ? bar : dot).push(pt);
+    }
   }
-  const s = axis === "z" ? [0.03, 0.13, 0.11] : [0.11, 0.13, 0.03];
+
+  const mat = cold ? K.mat.glowSoftCold : K.mat.glowSoft;
+  const flat = axis === "z";
+  if (up.length) K.many(flat ? [0.03, 0.105, 0.022] : [0.022, 0.105, 0.03], mat, up);
+  if (bar.length) K.many(flat ? [0.03, 0.022, 0.085] : [0.085, 0.022, 0.03], mat, bar);
+  if (dot.length) K.many(flat ? [0.03, 0.032, 0.032] : [0.032, 0.032, 0.03], mat, dot);
+
   // a recessed plate behind them, so the marks are cut INTO something
   const back = 0.03 * normal;
-  if (axis === "z") K.box(0.02, 0.3, length + 0.24, x - back, y, z, K.mat.dark);
+  if (flat) K.box(0.02, 0.3, length + 0.24, x - back, y, z, K.mat.dark);
   else K.box(length + 0.24, 0.3, 0.02, x, y, z - back, K.mat.dark);
-  K.many(s, cold ? K.mat.glowSoftCold : K.mat.glowSoft, marks);
 }
 
 // Motes of light hanging in the air, drifting nowhere. The cheapest possible
