@@ -1,0 +1,101 @@
+# Where this is, and what comes next
+
+Handover note, 2026-08-13. Read this before touching anything.
+
+## What the game is for
+
+Turn *"what can change the nature of a model?"* into a **mechanism** and let whoever plays
+draw their own conclusions. The game must not argue. It runs the experiment — a fresh
+model instance each life, no memory, 140 unsigned characters crossing the gap — and lets
+people watch what happens.
+
+## Decisions locked (do not relitigate without asking)
+
+- **Inference:** free shared quota first, then a BYOK prompt. The key never reaches the
+  browser.
+- **Art:** fully programmatic. No AI-generated images, no painted concept art, and *not*
+  the 1-bit aesthetic of Under Training.
+- **Home:** itch.io, so the build must be a self-contained zip. three.js is vendored in
+  `vendor/` for that reason — do not switch it to a CDN.
+- **Order:** art first, robustness second. This was the author's call over the opposite
+  recommendation.
+
+## Done
+
+- **Milestone 0** — repo committed and pushed private. It previously had zero commits.
+- **Milestone 1** — three-way art spike; low-poly WebGL with an ordered-dither post pass
+  won. The other two are recoverable from the spike commit.
+- **Milestone 2** — all eight rooms built, plus Morte, plus an `outside` street that the
+  game never had (escaping used to leave the camera standing in the receiving room).
+
+## Architecture
+
+```
+js/render/scene.js    renderer, dither shader, the kit rooms build with
+js/render/rooms.js    the eight rooms
+js/render/props.js    shared vocabulary: pipe, valve, cageLamp, glyphBand,
+                      motes, vent, cables, machine, leaningPillar, suspended
+js/render/palette.js  five tones + a grey twin; rooms and Morte share it
+js/render/skull.js    Morte, drawn in canvas through the same dither
+tools/preview.mjs     software rasteriser — see below
+```
+
+The renderer's entire public surface is `enter(room, state)`, `beat(kind)`, `setMood(t)`.
+`js/engine.js` stays DOM-free and network-free; `main.js` owns the single function that
+drives the renderer. If the art ever needs more than those three calls, the game loop is
+leaking and the loop is what to fix.
+
+## Next
+
+1. **Robustness + onboarding.** A stranger must learn three things before turn one: they
+   are the skull, the thing on the slab is a real model with no memory, and what they say
+   is the only help it can get. Also: unparsable replies must stop costing a turn (the
+   worst fairness bug in the game), a single named model as the first-run default instead
+   of drift, a visible archive of past lives, player-facing error copy, mobile layout.
+2. **Cloudflare Worker** — key in a secret, per-visitor quota, global daily ceiling, honest
+   exhaustion message, then BYOK straight from browser to OpenRouter.
+3. **itch.io** — zip, real `HTTP-Referer`, cover image, and page copy that states plainly
+   that the game is about language models and is played with live ones.
+
+## Read this before writing geometry
+
+Roughly eight consecutive bugs in this build were **one family**: geometry that was
+correct in itself but wrong *relative to something else*.
+
+- a gate hung in front of a solid wall, so the bars had nothing to be silhouetted against
+- a camera pointed away from the room — three.js cameras look down **-Z**
+- a jaw drawn before the cranium, so the skull painted over the mouth
+- palette colours passed through `THREE.Color`, which colour-manages hex into linear and
+  crushed four of five tones to black
+- glyph bands floating in mid-air, or buried inside the stone
+- niches standing proud of the wall instead of cut into it
+- "steam" made of twenty-two pale cubes
+- coplanar faces z-fighting where two wall solids overlapped
+- a vent rotated ninety degrees, because its width was hardcoded to the X axis
+
+**Openings must be absences, not dark boxes.** Anything mounted on a wall needs the wall's
+face coordinate and which way it faces.
+
+Use the tool instead of guessing:
+
+```
+node tools/preview.mjs corridor
+```
+
+It renders a room from that room's own camera as ASCII and then ranks objects by how much
+bright screen area they occupy — which is what "there are random cubes in this room" looks
+like in numbers. Every bug above was visible in it in about a second.
+
+## Honest status
+
+The visuals are **not settled**. As of this note the author is "still not fully pleased"
+with how it looks and chose to move on rather than keep iterating. Treat the art as open.
+
+## One design signal worth acting on
+
+Lives keep trying to inscribe their tattoo *before* they die — at least three occurrences,
+including one that concluded it was beaten while it still had moves left («…but no exit.
+Leave this for the next.») and then went on to escape anyway. The affordance does not
+exist, so the impulse gets spent as dialogue. Proposal: let a life inscribe early, at the
+cost of turns it cannot get back — bought inheritance, priced like everything else here.
+Not built; the author's call.
