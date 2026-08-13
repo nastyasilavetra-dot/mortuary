@@ -9,12 +9,14 @@
 import { pipe, valve, cageLamp, glyphBand, motes, vent, cables, machine, leaningPillar, suspended } from "./props.js";
 
 // floor, ceiling, two side walls and a back wall: the shell every room needs
-function shell(K, { w, d, h = 4, z0 = -2, doorAt = null, doorW = 1.6, doorH = 2.4 }) {
+function shell(K, { w, d, h = 4, z0 = -2, doorAt = null, doorW = 1.6, doorH = 2.4, sides = true }) {
   const zc = z0 + d / 2;
   K.box(w + 0.8, 0.4, d, 0, -0.2, zc);            // floor
   K.box(w + 0.8, 0.4, d, 0, h, zc);               // ceiling
-  K.box(0.4, h + 0.4, d, -w / 2, h / 2, zc);      // walls
-  K.box(0.4, h + 0.4, d, w / 2, h / 2, zc);
+  if (sides) {                                    // a room with niches builds its own
+    K.box(0.4, h + 0.4, d, -w / 2, h / 2, zc);
+    K.box(0.4, h + 0.4, d, w / 2, h / 2, zc);
+  }
   const zb = z0 + d;
   if (doorAt === null) {
     K.box(w + 0.8, h + 0.4, 0.4, 0, h / 2, zb);
@@ -230,7 +232,7 @@ const BUILDERS = {
   // ------------------------------------------------------------ corridor
   corridor(K, s) {
     K.fog(0.082); K.ambient(1.25);
-    shell(K, { w: 3.6, d: 17, doorAt: 0, doorW: 1.5, doorH: 2.4 });
+    shell(K, { w: 3.6, d: 17, doorAt: 0, doorW: 1.5, doorH: 2.4, sides: false });
 
     // Wall-niches, each holding a body filed like a document.
     //
@@ -240,28 +242,48 @@ const BUILDERS = {
     // Without CSG there is no hole to cut, so the recess is faked the way a
     // relief does it: a dark plate flush with the wall, a stone lip around it
     // that catches the light, and only the end of the shroud showing.
-    const FACE = 1.595;
-    const plates = [], lipV = [], lipH = [], ends = [], tags = [];
-    for (let z = 2; z < 14; z += 1.5) {
-      for (const y of [0.85, 1.95, 3.05]) {
+    // The side walls are built here rather than by shell(), with real holes in
+    // them, because a niche faked as a plate on the front of a solid wall can
+    // never contain anything -- everything put "in" it ends up standing proud
+    // of the stone, which is how the bodies became blocks twice over.
+    //
+    // Wall runs x 1.60..2.00. Niches are voids in that slab; the bands and
+    // mullions left over ARE the wall, and their 0.4 depth becomes the sides of
+    // each recess for free.
+    const ROWS = [0.85, 1.95, 3.05], NW = 1.18, NH = 0.86, PITCH = 1.5;
+    const zs = [];
+    for (let z = 2; z < 14; z += PITCH) zs.push(z);
+
+    for (const side of [-1, 1]) {
+      const x = side * 1.8;
+      // courses of wall above, below and between the rows of niches
+      for (const [y0, y1] of [[-0.2, 0.42], [1.28, 1.52], [2.38, 2.62], [3.48, 4.2]]) {
+        K.box(0.4, y1 - y0, 17, x, (y0 + y1) / 2, 6.5);
+      }
+      // mullions: the stone left standing between one niche and the next
+      const gaps = [[-2, zs[0] - NW / 2]];
+      for (let i = 0; i < zs.length - 1; i++) gaps.push([zs[i] + NW / 2, zs[i + 1] - NW / 2]);
+      gaps.push([zs[zs.length - 1] + NW / 2, 15]);
+      for (const [a, b] of gaps) K.box(0.4, 3.06, b - a, x, 1.95, (a + b) / 2);
+    }
+
+    // the back of each recess, and the body filed into it
+    const backs = [], bodies = [], tags = [];
+    for (const z of zs) {
+      for (const y of ROWS) {
         for (const side of [-1, 1]) {
-          const x = FACE * side;
-          plates.push([x, y, z]);
-          lipV.push([x - 0.012 * side, y, z - 0.6], [x - 0.012 * side, y, z + 0.6]);
-          lipH.push([x - 0.012 * side, y - 0.44, z], [x - 0.012 * side, y + 0.44, z]);
+          backs.push([side * 1.98, y, z]);
+          // not every niche is occupied; the pattern is arbitrary and permanent
+          if ((z * 2 + y * 3 + side) % 3 < 1.9) {
+            bodies.push([side * 1.86, y - 0.08, z]);
+            tags.push([side * 1.72, y - 0.3, z + 0.36]);
+          }
         }
       }
     }
-    K.many([0.02, 0.86, 1.18], K.mat.dark, plates);
-    K.many([0.05, 0.94, 0.07], K.mat.stone, lipV);
-    K.many([0.05, 0.07, 1.24], K.mat.stone, lipH);
-
-    // The occupants are NOT drawn. Any part of a body that shows has to stand
-    // proud of the wall, and pale cloth standing proud of a wall under a lamp is
-    // a bright block no matter how it is shaped -- which is what you kept
-    // seeing. The niches read as filed and full from the lip and the dark alone,
-    // and the text says what is in them better than a lump of geometry could.
-    void ends; void tags;
+    K.many([0.04, NH, NW], K.mat.dark, backs);
+    K.many([0.2, 0.42, 0.94], K.mat.clothDim, bodies);
+    K.many([0.02, 0.13, 0.09], K.mat.pale, tags);
 
     // the stairwell mouth: a cold draft and the smell of rain
     K.box(0.5, 2.4, 1.8, 1.85, 1.2, 9.0, K.mat.dark);

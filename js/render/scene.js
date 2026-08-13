@@ -91,6 +91,10 @@ export function createRenderer(mount) {
     stone: new THREE.MeshLambertMaterial({ color: "#6b6250", flatShading: true }),
     slab: new THREE.MeshLambertMaterial({ color: "#8a8070", flatShading: true }),
     cloth: new THREE.MeshLambertMaterial({ color: "#b8ad97", flatShading: true }),
+    // Nothing here casts a shadow, so anything sitting inside a recess is lit as
+    // though it were out in the open. Cloth in a niche gets a darker material to
+    // fake the shade the stone around it should be throwing on it.
+    clothDim: new THREE.MeshLambertMaterial({ color: "#6f6857", flatShading: true }),
     iron: new THREE.MeshLambertMaterial({ color: "#3b3a38", flatShading: true }),
     wood: new THREE.MeshLambertMaterial({ color: "#5a4632", flatShading: true }),
     bronze: new THREE.MeshLambertMaterial({ color: "#7d6a3c", flatShading: true }),

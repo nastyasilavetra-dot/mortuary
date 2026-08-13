@@ -18,7 +18,7 @@ const LETTER = {
   glowSoft: "s", glowSoftCold: "c",
 };
 // how bright each material tends to read on screen
-const BRIGHT = { cloth: 3, pale: 3, slab: 2, stone: 1, brass: 2, bronze: 2, glow: 4, glowCold: 4, glowSoft: 3, glowSoftCold: 3 };
+const BRIGHT = { clothDim: 1, cloth: 3, pale: 3, slab: 2, stone: 1, brass: 2, bronze: 2, glow: 4, glowCold: 4, glowSoft: 3, glowSoftCold: 3 };
 
 const objs = [];
 let cam = null, look = null;
