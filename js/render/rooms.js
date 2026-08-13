@@ -254,17 +254,24 @@ const BUILDERS = {
     const zs = [];
     for (let z = 2; z < 14; z += PITCH) zs.push(z);
 
+    // The wall is a grid of solid blocks with the niches as the holes between
+    // them. Courses and mullions must NOT overlap: both are 0.4 deep at the
+    // same x, so any overlap gives two coplanar faces on the wall surface, and
+    // coplanar faces z-fight -- which is the flicker along the line between the
+    // rows of niches. Splitting the mullions to sit strictly between the
+    // courses means no two solids ever share a plane.
+    const COURSES = [[-0.2, 0.42], [1.28, 1.52], [2.38, 2.62], [3.48, 4.2]];
+    const ROWSPAN = [[0.42, 1.28], [1.52, 2.38], [2.62, 3.48]];
+    const gaps = [[-2, zs[0] - NW / 2]];
+    for (let i = 0; i < zs.length - 1; i++) gaps.push([zs[i] + NW / 2, zs[i + 1] - NW / 2]);
+    gaps.push([zs[zs.length - 1] + NW / 2, 15]);
+
     for (const side of [-1, 1]) {
       const x = side * 1.8;
-      // courses of wall above, below and between the rows of niches
-      for (const [y0, y1] of [[-0.2, 0.42], [1.28, 1.52], [2.38, 2.62], [3.48, 4.2]]) {
-        K.box(0.4, y1 - y0, 17, x, (y0 + y1) / 2, 6.5);
+      for (const [y0, y1] of COURSES) K.box(0.4, y1 - y0, 17, x, (y0 + y1) / 2, 6.5);
+      for (const [a, b] of gaps) {
+        for (const [y0, y1] of ROWSPAN) K.box(0.4, y1 - y0, b - a, x, (y0 + y1) / 2, (a + b) / 2);
       }
-      // mullions: the stone left standing between one niche and the next
-      const gaps = [[-2, zs[0] - NW / 2]];
-      for (let i = 0; i < zs.length - 1; i++) gaps.push([zs[i] + NW / 2, zs[i + 1] - NW / 2]);
-      gaps.push([zs[zs.length - 1] + NW / 2, 15]);
-      for (const [a, b] of gaps) K.box(0.4, 3.06, b - a, x, 1.95, (a + b) / 2);
     }
 
     // The back of each recess, and nothing in it.
@@ -285,11 +292,10 @@ const BUILDERS = {
     K.box(0.16, 2.5, 0.16, 1.62, 1.25, 9.9, K.mat.stone);
     K.cold(2.3, 1.2, 9.0, 9);
 
-    // a lantern on a hook, and the hooks that hold nothing. The hook is what
-    // holds it off the wall -- without one, a lantern is just another cube.
-    K.box(0.22, 0.06, 0.06, -1.5, 2.62, 6.4, K.mat.iron);
-    K.box(0.05, 0.34, 0.05, -1.42, 2.45, 6.4, K.mat.iron);
-    K.cyl(0.1, 0.2, -1.42, 2.2, 6.4, K.mat.glow);
+    // Only the hooks that hold nothing. The lantern that used to hang here was
+    // the unidentifiable glowing cube: a bare emissive cylinder on a bracket too
+    // thin to read at this resolution, so it was a light with no lamp around it.
+    // The three caged lamps already light this corridor and they read as lamps.
     K.many([0.08, 0.2, 0.08], K.mat.iron,
       [3.2, 5.0, 8.2, 10.4, 13.2].map((z) => [1.62, 2.6, z]));
 

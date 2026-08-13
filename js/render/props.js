@@ -104,10 +104,13 @@ export function glyphBand(K, { axis = "z", at = [0, 1.2, 0], length = 6, cold = 
   if (bar.length) K.many(flat ? [0.03, 0.022, 0.085] : [0.085, 0.022, 0.03], mat, bar);
   if (dot.length) K.many(flat ? [0.03, 0.032, 0.032] : [0.032, 0.032, 0.03], mat, dot);
 
-  // a recessed plate behind them, so the marks are cut INTO something
-  const back = 0.03 * normal;
-  if (flat) K.box(0.02, 0.3, length + 0.24, x - back, y, z, K.mat.dark);
-  else K.box(length + 0.24, 0.3, 0.02, x, y, z - back, K.mat.dark);
+  // No backing plate. It sat 0.03 behind the marks, which on a wall facing -x
+  // put its front face exactly ON the wall plane -- two coplanar surfaces, so
+  // it z-fought and flickered. Worse, it was a continuous 0.3 x 12 slab, which
+  // in the corridor bridged the course of stone between two rows of niches and
+  // welded them into one opening. The marks stand proud of the wall on their
+  // own; they do not need something to be cut into.
+  void normal;
 }
 
 // Motes of light hanging in the air, drifting nowhere. The cheapest possible
