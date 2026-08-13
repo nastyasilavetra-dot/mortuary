@@ -17,14 +17,20 @@ export function pipe(K, a, b, r = 0.09, m = null) {
   if (Math.abs(bx - ax) > 0.001) K.box(len, r * 2, r * 2, ...mid, mat);
   else if (Math.abs(by - ay) > 0.001) K.box(r * 2, len, r * 2, ...mid, mat);
   else K.box(r * 2, r * 2, len, ...mid, mat);
-  // collars: a pipe reads as a pipe because of where it is bolted, not its tube
+  // Collars: a pipe reads as a pipe because of where it is bolted. They must be
+  // FLANGES -- thin along the pipe, wide across it. Cubes three times the width
+  // of the tube read as beads threaded on a string, which is what they were.
   const collars = [];
   const n = Math.max(2, Math.floor(len / 1.6));
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     collars.push([ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t]);
   }
-  K.many([r * 2.9, r * 2.9, r * 2.9], K.mat.brass, collars);
+  const thin = r * 0.5, wide = r * 2.3;
+  const s = Math.abs(bx - ax) > 0.001 ? [thin, wide, wide]
+    : Math.abs(by - ay) > 0.001 ? [wide, thin, wide]
+    : [wide, wide, thin];
+  K.many(s, K.mat.brass, collars);
 }
 
 // The wheel that shuts something off. Nobody remembers what.
@@ -129,15 +135,12 @@ export function vent(K, x, y, z, { w = 0.8, h = 0.5, up = true } = {}) {
   const bars = [];
   for (let i = 0; i < 5; i++) bars.push([x, y - h / 2 + 0.08 + i * (h / 5.5), z - 0.02]);
   K.many([w * 0.92, 0.045, 0.06], K.mat.iron, bars);
-  const puff = [];
-  for (let i = 0; i < 22; i++) {
-    puff.push([
-      x + (Math.random() - 0.5) * 1.1,
-      y + (up ? Math.random() * 1.6 : (Math.random() - 0.5) * 0.6),
-      z - 0.2 - Math.random() * 1.2,
-    ]);
-  }
-  K.many([0.24, 0.2, 0.24], K.mat.pale, puff);
+  // No steam. It was twenty-two pale cubes hanging in the air, and at this
+  // resolution a cube of pale material is a cube of pale material however you
+  // arrange it -- these were the blocks in the corridor. What a vent needs to
+  // read as a vent is the grille and a stain, not a cloud made of boxes.
+  K.box(w * 1.5, h * 2.2, 0.015, x, y + h * 0.9, z - 0.07, K.mat.dark);
+  void up;
 }
 
 // A bundle of cabling sagging between two brackets.
