@@ -4,7 +4,7 @@
 
 ## Daylight in the Mortuary
 
-Begin in daylight. The opening can be bright enough to see a pale repair in a slab or the uneven stitching on a cuff. Leave deep shade under the arches. Someone outside has hung red cloth to dry. Through a gap in the gallery the tops of trees move in the wind. A dead horse is looking at you.
+Begin in daylight. Leave the first chamber severe and sparsely furnished. A single narrow opening casts light across the slab. Put the detail in individual objects and surfaces, including the worn edge of the stone and stitches along the red linen. Keep the garden outside this study.
 
 Keep the slight gothic fantasy in proportions, materials and customs. The setting is a working funerary complex with paths, gardens, animals and people who know their trades. Avoid the surreal administrative office, generic black leather fantasy costume, uniformly gloomy corridors and polished photographic concept art.
 
@@ -12,16 +12,16 @@ The references are a moodboard. Take the deep space of an architectural print, t
 
 ## The horse owns both views
 
-Default to the horse's eyes. The only alternative is a view just beside and slightly in front of the horse. The observer can switch at any time, including during a movement. Both views are relative to the horse. No other camera positions, scripted cuts or object close-ups. Bring an object towards the witness if it needs to be seen in detail.
+Default to the horse's eyes. The incarnation is just outside the frame, with part of the robe and a working arm visible at the edge. Reverse over the incarnation's shoulder to see the horse. Keep the incarnation incomplete in both views. Switch freely, including during motion. There are no other camera positions, scripted cuts or object close-ups.
 
-The [first study](../cloister/README.md) tests this from one position. Dragging to look and switching views have no meaning to the incarnation and cost no time. Whether the horse can travel, or deliberately signal by turning, is still open. The eye view hides its own skull and uses a simplified attachment for the bell.
+The [second study](../cloister/README.md) keeps the horse in one place. Looking and switching views cost no moves and have no meaning to the incarnation. The eye view hides the skull and simplifies the suspension cord. The reverse shows the skull and the witness's signal. The shoulder can hide work on the bench. Check that the short observation and the cloth around the bell agree in both shots. Travel and deliberate signalling by turning remain open.
 
 ## How the image is made
 
 - **Space.** Stage the scene for both horse views. Build real geometry for floors, openings, steps, silhouettes that occlude actors and props that change hands. Use illustrated layers for distant gardens, architecture and sky. Inspect the view from each intended camera. A doorway needs a hole in the wall.
 - **Characters.** Give the hero physical presence through movement and partial views. A hand, shoulder, footfall or reflection can carry an action. Keep the horse in the space with the protagonist. Use real pivots for the jaw and hanging fittings. Test a gesture before producing a full set of animations.
 - **Light and colour.** Start with dirty ivory, bottle green, tarnished silver, muted pinks and blue-grey shadow. Try saturated blue cloth and small deep reds where the eye should pause. Test a light exterior and a shaded interior with the same object.
-- **Print treatment.** Start from the horse viewer's Ink mode. It uses bands of colour, dark contours, grain and directional marks. Preserve readable edges in motion. Compare coarse and subtle settings at actual play size. Watch for crawling speckles, crushed shadows and unreadable fingers. Keep controls and readable text out of the post-process.
+- **Print treatment.** Use the painted maps in [the study](../cloister/README.md#pigments) for surface detail. Keep the horse viewer’s Ink mode as a reference for shading. It uses bands of colour, dark contours, grain and directional marks. Preserve readable edges in motion. Compare coarse and subtle settings at actual play size. Watch for crawling speckles, crushed shadows and unreadable fingers. Keep controls and readable text out of the post-process.
 - **Skin.** Place changing text on close-up surfaces from the same inscription data the model receives. Use a readable text alternative for long lines and unusual scripts. Avoid baking permanent English words into the body mesh.
 - **Interface.** The scene occupies the human's attention. Keep speech, silence, deliberate signals, who is awake, remaining time and the private archive accessible. Keep technical diagnostics outside the scene. An observer should know when the game is waiting for them.
 
@@ -29,7 +29,7 @@ The [first study](../cloister/README.md) tests this from one position. Dragging 
 
 The observer is an elongated ivory funeral-horse skull with an articulated lower jaw. The recognisable silhouette comes first. The horse may look attentive, vain or entirely absent depending on angle and timing. It needs no glowing eye animation to explain its attitude.
 
-**Asset status on 26 December 2026.** These files were made in a separate study and are saved with the project owner's files. The source files are outside the repository. A lighter derivative is now in the [first study](../cloister/README.md). Locate by exact filename if you have access. A checkout alone can use a placeholder with separate cranium and jaw objects.
+**Asset status on 26 December 2026.** These files were made in a separate study and are saved with the project owner's files. The source files are outside the repository. A lighter derivative is in the [cloister study](../cloister/README.md). Locate by exact filename if you have access. A checkout alone can use a placeholder with separate cranium and jaw objects.
 
 | File | Use |
 | --- | --- |

@@ -1,31 +1,116 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import limestone from './paint/limestone.webp'
+import ivory from './paint/ivory.webp'
+import flax from './paint/flax.webp'
 
 export const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
 const pigments = new Map<string, T.MeshLambertMaterial>()
-export function ink(color: string, painted = false) {
-  const key = color + painted
+type Surface = 'stone' | 'bone' | 'linen' | 'brass' | 'plain'
+const sheets = new Map<Surface, T.Texture>()
+export async function loadPaint() {
+  const loader = new T.TextureLoader()
+  await Promise.all(
+    (
+      [
+        ['stone', limestone],
+        ['bone', ivory],
+        ['linen', flax],
+      ] as const
+    ).map(async ([key, url]) => {
+      const map = await loader.loadAsync(url)
+      map.wrapS = map.wrapT = T.MirroredRepeatWrapping
+      map.anisotropy = 4
+      map.colorSpace = T.SRGBColorSpace
+      sheets.set(key, map)
+    }),
+  )
+}
+
+// Static architecture is batched in room coordinates. Bone retains its local
+// coordinates as the jaw turns. Linen follows the cut of the individual pieces.
+export function ink(color: string, surface: Surface = 'plain', painted = false) {
+  const key = color + surface + painted
   if (!pigments.has(key)) {
     const mat = new T.MeshLambertMaterial({ color, side: T.DoubleSide, vertexColors: painted })
+    const map = sheets.get(surface === 'brass' ? 'bone' : surface)
+    mat.customProgramCacheKey = () => surface
     mat.onBeforeCompile = (s) => {
+      if (map) {
+        s.uniforms.wash = { value: map }
+        const varying = 'varying vec3 grainAt; varying vec3 grainNormal; varying vec2 thread;\n'
+        s.vertexShader =
+          varying +
+          s.vertexShader.replace(
+            '#include <begin_vertex>',
+            `
+ #include <begin_vertex>
+ grainAt=position*${surface === 'bone' ? '2.9' : surface === 'brass' ? '9.' : '0.53'}+vec3(.43,.27,.36);
+ grainAt+=.046*sin(grainAt.zxy*8.+2.*grainAt.yzx)+.012*sin(grainAt.yzx*19.);
+ grainNormal=normal; thread=uv;
+ `,
+          )
+        s.fragmentShader =
+          varying +
+          'uniform sampler2D wash;\n' +
+          s.fragmentShader
+            .replace(
+              '#include <map_fragment>',
+              `
+ vec3 axis=pow(abs(grainNormal),vec3(5.));
+ axis/=max(dot(axis,vec3(1.)),.001);
+ vec3 paint=${
+   surface === 'linen'
+     ? 'texture2D(wash,thread).rgb'
+     : `
+ texture2D(wash,grainAt.zy).rgb*axis.x+
+ texture2D(wash,grainAt.xz).rgb*axis.y+
+ texture2D(wash,grainAt.xy).rgb*axis.z`
+ };
+ vec3 veil=texture2D(wash,grainAt.xy*.53+grainAt.zz*vec2(.38,.53)+.87).rgb;
+ diffuseColor.rgb*=mix(paint,veil,${surface === 'stone' ? '.30' : '0.'})*1.32;
+ float tooth=dot(paint,vec3(.27,.56,.17));
+ `,
+            )
+            .replace(
+              '#include <normal_fragment_maps>',
+              `
+ #include <normal_fragment_maps>
+ normal=normalize(normal-vec3(dFdx(tooth),dFdy(tooth),0.)*.73);
+ `,
+            )
+      }
       s.fragmentShader = s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-        vec3 seed=fract(gl_FragCoord.xyx*.1031);
-        seed+=dot(seed,seed.yzx+33.33);
-        float dust=fract((seed.x+seed.y)*seed.z)-.5;
-        float stroke=sin(dot(gl_FragCoord.xy,vec2(1.39,1.07))+normal.y*4.);
-        float value=dot(outgoingLight,vec3(.26,.63,.11));
-        vec3 paper=vec3(.99,.875,.67);
-        float light=clamp(sqrt(value)+.064*dust+.022*stroke,0.,1.);
-        float band=floor(light*7.+.5)/7.;
-        vec3 base=outgoingLight*(.025+band*band)/(.026+value);
-        vec3 shade=mix(vec3(.006,.022,.032),vec3(.093,.114,.184),smoothstep(.05,.52,light));
-        outgoingLight=mix(shade,base,.36+.64*smoothstep(.15,.75,light));
-        outgoingLight=mix(outgoingLight,paper,.16*smoothstep(.66,1.,light));
-        outgoingLight*=.99+.095*dust;
-        if(abs(dot(normal,normalize(vViewPosition)))<.105)outgoingLight*=.33;
-        #include <opaque_fragment>`,
+ ${
+   surface === 'brass'
+     ? `
+ vec3 r=reflect(-normalize(vViewPosition),normal);
+ float window=pow(max(0.,dot(r,normalize(vec3(-.53,.69,.45)))),8.);
+ float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+ float gild=smoothstep(.38,.57,tooth);
+ outgoingLight*=.70+.54*gild;
+ outgoingLight+=vec3(1.,.68,.28)*(.20*rim+.68*window+.31*smoothstep(.85,.88,window))*(.25+gild);
+ `
+     : ''
+ }
+ float l=dot(outgoingLight,vec3(.26,.63,.11));
+ vec3 seed=fract(gl_FragCoord.xyx*.1031);
+ seed+=dot(seed,seed.yzx+33.33);
+ float dust=fract((seed.x+seed.y)*seed.z)-.5;
+ float stroke=sin(dot(gl_FragCoord.xy,vec2(1.46,1.03))+normal.y*4.);
+ float tone=sqrt(l)+.031*dust+.007*stroke;
+ float stopTone=floor(8.*tone+.5)/8.;
+ outgoingLight*=mix(1.,(stopTone*stopTone+.03)/(l+.03),.37);
+ outgoingLight=outgoingLight*vec3(.99,.98,.94);
+ outgoingLight*=mix(vec3(.52,.70,.92),vec3(1.07,1.,.97),smoothstep(.025,.28,l));
+ outgoingLight+=vec3(.002,.003,.006);
+ outgoingLight*=1.+.16*dust+.052*stroke;
+ float contour=abs(dot(normal,normalize(vViewPosition)));
+ outgoingLight*=mix(.32,1.,smoothstep(.04,.17,contour));
+ #include <opaque_fragment>`,
       )
     }
     pigments.set(key, mat)
@@ -104,7 +189,7 @@ export function turn(
     z,
   )
 }
-// Batch the static stones and foliage by material. Only moving pieces need their own draw calls.
+// Batch the static stones by material. Only moving pieces need their own draw calls.
 function batch(scene: T.Scene, group: T.Group, shadow: boolean) {
   const byMaterial = new Map<T.Material, T.BufferGeometry[]>()
   group.updateMatrixWorld(true)
@@ -116,235 +201,163 @@ function batch(scene: T.Scene, group: T.Group, shadow: boolean) {
     byMaterial.get(o.material)!.push(g)
   })
   byMaterial.forEach((geos, mat) => {
-    const m = new T.Mesh(mergeGeometries(geos), mat)
+    const m = new T.Mesh(
+      mergeGeometries(geos),
+      ink('#' + (mat as T.MeshLambertMaterial).color.getHexString(), 'stone'),
+    )
     m.receiveShadow = m.castShadow = shadow
     scene.add(m)
   })
 }
 export function build(scene: T.Scene) {
-  const ivory = '#f8dcb6',
-    rose = '#c39787',
-    slate = '#58616c',
-    dark = '#233845',
-    gold = '#dc9951'
-  const stone = new T.Group(),
-    garden = new T.Group()
-  let seed = 6481
+  const stone = new T.Group()
+  const lime = '#c6c4bc',
+    ash = '#a5a5a0',
+    edge = '#ded9cd',
+    slate = '#505764',
+    dark = '#272c35'
+  let seed = 148
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  // Encaustic tiles and bands of inlay.
-  box(stone, dark, 0, -0.11, 1, 6, 0.14, 6)
-  for (let i = -4; i <= 4; i++)
-    for (let j = -3; j < 6; j++) {
-      const x = i * 0.63,
-        z = j * 0.63
-      box(stone, (i + j) % 2 ? slate : '#d4bfa6', x, -0.026, z, 0.622, 0.052, 0.622)
-      if ((i + j) % 2) {
-        box(stone, rose, x, 0.002, z, 0.23, 0.003, 0.23).rotation.y = Math.PI / 4
-        box(stone, slate, x, 0.004, z, 0.17, 0.003, 0.17).rotation.y = Math.PI / 4
-      }
-    }
-  // Two adjoining walks. The inner edges of the pointed arches are actual openings.
-  function gallery(x: number, z: number, yaw: number) {
+  const block = (
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    r = 0.012,
+  ) => mesh(stone, new RoundedBoxGeometry(w, h, d, 1, r), c, x, y, z)
+  box(stone, dark, 0, -0.14, 1, 14, 0.2, 14)
+  for (let j = -3; j < 6; j++)
+    for (let i = -4; i <= 4; i++)
+      block(
+        [slate, '#464c54', '#56585b'][Math.floor(rand() * 3)],
+        i * 1.55 + (j % 2) * 0.51,
+        -0.051,
+        j * 1.13,
+        1.546,
+        0.1,
+        1.126,
+        0.006,
+      )
+  // Recessed masonry. The tall slit is the only daylight opening.
+  function wall(x: number, z: number, w: number, yaw: number, shade: string) {
     const g = new T.Group()
     g.position.set(x, 0, z)
     g.rotation.y = yaw
     stone.add(g)
-    const w = 2.46
-    for (let i = -1; i <= 2; i++) {
-      const X = w * (i - 0.5)
-      box(g, slate, X, 0.21, 0, 0.56, 0.42, 0.6)
-      box(g, ivory, X, 0.47, 0, 0.58, 0.1, 0.61)
-      turn(
-        g,
-        ivory,
-        X,
-        0,
-        0,
-        [
-          [0.27, 0.5],
-          [0.26, 0.56],
-          [0.2, 0.61],
-          [0.195, 0.69],
-          [0.16, 0.74],
-          [0.16, 2.23],
-          [0.22, 2.29],
-          [0.22, 2.4],
-          [0.31, 2.55],
-        ],
-        12,
-      )
-      for (let j = 0; j < 8; j++) {
-        const t = (j * Math.PI) / 4
-        rod(
-          g,
-          rose,
-          v(X + 0.162 * Math.cos(t), 0.64, 0.162 * Math.sin(t)),
-          v(X + 0.162 * Math.cos(t), 2.4, 0.162 * Math.sin(t)),
-          0.036,
-        )
-      }
-      for (const h of [0.59, 0.73, 2.18, 2.27, 2.49])
+    box(g, shade, 0, 7, -0.18, w, 14.6, 0.35)
+    for (let j = 0; j < 19; j++) {
+      const n = Math.ceil(w / 2.25)
+      let start = -w / 2
+      for (let i = 0; i < n; i++) {
+        const end = i === n - 1 ? w / 2 : -w / 2 + (w / n) * (i + 0.76 + 0.48 * rand())
         box(
           g,
-          h === 2.27 ? gold : ivory,
-          X,
-          h,
+          shade,
+          (start + end) / 2,
+          0.36 + j * 0.72,
           0,
-          h > 2.4 ? 0.63 : 0.43,
-          0.04,
-          h > 2.4 ? 0.63 : 0.43,
+          end - start - 0.009,
+          0.712,
+          0.073 + rand() * 0.024,
         )
-      if (i === 2) break
-      const cx = i * w
-      box(g, rose, cx, 0.105, 0, w, 0.21, 0.34)
-      box(g, ivory, cx, 0.24, 0, w, 0.06, 0.42)
-      box(g, ivory, cx, 0.76, 0, w, 0.12, 0.45)
-      box(g, slate, cx, 0.665, 0, w, 0.07, 0.35)
-      for (let k = -4; k <= 4; k++) {
-        turn(
-          g,
-          ivory,
-          cx + k * 0.218,
-          0.27,
-          0,
-          [
-            [0.084, 0],
-            [0.06, 0.062],
-            [0.089, 0.12],
-            [0.047, 0.19],
-            [0.033, 0.29],
-            [0.079, 0.36],
-          ],
-          8,
-        )
+        start = end
       }
-      const path = (dir: number, edge: number) =>
-        Array.from({ length: 18 }, (_, k) => {
-          const t = k / 17
-          return v(cx + dir * (1.02 * (1 - t * t) + edge * (1 - t)), 2.48 + 1.57 * t + edge, 0)
-        })
-      for (const dir of [-1, 1]) {
-        const line = path(dir, 0)
-        const shape = new T.Shape(line.map((q) => new T.Vector2(q.x, q.y)))
-        shape.lineTo(cx, 5.3)
-        shape.lineTo(cx + (dir * w) / 2, 5.3)
-        shape.lineTo(cx + (dir * w) / 2, 2.48)
-        mesh(
-          g,
-          new T.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false }),
-          slate,
-          0,
-          0,
-          -0.17,
-        )
-        for (const edge of [0, 0.11, 0.16]) {
-          const curve = new T.CatmullRomCurve3(path(dir, edge))
-          mesh(
-            g,
-            new T.TubeGeometry(curve, 20, edge ? 0.023 : 0.07, 7, false),
-            edge === 0.11 ? gold : ivory,
-            0,
-            0,
-            0.189,
-          )
-        }
-      }
+    }
+    for (const [h, d, y] of [
+      [0.37, 0.32, 0.185],
+      [0.054, 0.39, 0.39],
+      [0.038, 0.34, 0.441],
+      [0.018, 0.2, 1.44],
+    ])
+      box(g, shade, 0, y, 0.015, w, h, d)
+  }
+  wall(1.46, -2.85, 7.88, 0, '#929391')
+  wall(-4.58, -2.85, 1.84, 0, ash)
+  wall(0, 5.15, 11, Math.PI, '#858889')
+  wall(-5.35, 1.15, 8, Math.PI / 2, slate)
+  wall(5.35, 1.15, 8, -Math.PI / 2, ash)
+  block(ash, -3.07, 0.235, -2.88, 1.18, 0.47, 0.39)
+  block(edge, -3.07, 0.5, -2.82, 1.22, 0.08, 0.6)
+  // Clustered shafts run out of the frame. Deep mouldings gather at their feet.
+  function pier(x: number, z: number) {
+    for (const [size, h, y] of [
+      [0.84, 0.19, 0.095],
+      [0.77, 0.055, 0.22],
+      [0.69, 0.52, 0.5],
+      [0.72, 0.045, 0.78],
+      [0.64, 0.082, 0.84],
+    ])
+      block(ash, x, y, z, size, h, size)
+    for (const [dx, dz, r] of [
+      [0, 0, 0.295],
+      [0.24, 0, 0.095],
+      [-0.24, 0, 0.095],
+      [0, 0.24, 0.095],
+      [0, -0.24, 0.095],
+    ]) {
+      turn(
+        stone,
+        lime,
+        x,
+        0,
+        z,
+        [
+          [r * 1.1, 0.86],
+          [r * 1.12, 0.901],
+          [r, 0.94],
+          [r, 0.98],
+          [r * 1.04, 1],
+          [r * 1.04, 1.02],
+          [r, 1.035],
+          [r, 14],
+        ],
+        16,
+      )
     }
   }
-  gallery(0, -1.38, 0)
-  gallery(2.46, 1.08, -Math.PI / 2)
-  // Slab bench with carved feet and vermilion lozenges.
-  for (const x of [-0.84, 0.84]) {
-    box(stone, slate, x, 0.28, 0.12, 0.22, 0.56, 0.47)
-    for (const h of [0.07, 0.51]) box(stone, ivory, x, h, 0.12, 0.33, 0.13, 0.59)
-    for (const side of [-1, 1])
-      rod(stone, rose, v(x + side * 0.105, 0.12, 0.35), v(x + side * 0.105, 0.51, 0.35), 0.05)
+  for (const x of [-4.17, -2, 1.45, 4.45]) pier(x, -2.54)
+  for (const z of [-1.2, 1.65, 4.5]) pier(-3.95, z)
+  for (const x of [-2.52, 0.65, 3.82]) pier(x, 4.85)
+  // Narrow fillets cut the light along the shafts.
+  for (const x of [-4.17, -2, 1.45, 4.45]) {
+    for (const d of [-1, 1]) {
+      block(lime, x + 0.182 * d, 7.46, -2.31, 0.046, 13, 0.072)
+      block(ash, x + 0.142 * d, 7.46, -2.274, 0.029, 13, 0.031)
+    }
   }
-  box(stone, dark, 0, 0.57, 0.12, 2.35, 0.14, 0.54)
-  box(stone, rose, 0, 0.65, 0.12, 2.53, 0.075, 0.64)
-  box(stone, ivory, 0, 0.71, 0.12, 2.6, 0.085, 0.69)
-  for (let k = -10; k <= 10; k++)
-    box(stone, k % 2 ? gold : rose, k * 0.106, 0.57, 0.398, 0.058, 0.058, 0.012).rotation.z = 0.785
-  for (const d of [-1, 1]) box(stone, dark, 0, 0.754, 0.12 + d * 0.27, 2.54, 0.003, 0.008)
-  for (let k = 0; k < 2; k++) {
-    const g = new T.Group()
-    g.position.set(k ? 2.46 : 0, 0, k ? 1.3 : -1.38)
-    g.rotation.y = k ? -Math.PI / 2 : 0
-    garden.add(g)
-    // Terraces and irregular cypresses cut against an ivory sky.
-    for (let i = 0; i < 50; i++) {
-      const x = rand() * 34 - 17,
-        z = -3 - rand() * 11,
-        h = rand() * 5 + 1.3,
-        r = 0.29 + rand() * 0.54
-      const c = ['#234e45', '#54725c', '#193f42', '#738668'][i % 4]
-      rod(g, c, v(x, -2, z), v(x, h - 1.5, z), r * 0.8, 0.002, 7)
-      for (let j = 0; j < 12; j++) {
-        const f = j / 12
-        const b = mesh(
-          g,
-          new T.IcosahedronGeometry(1, 0),
-          c,
-          x + (rand() - 0.5) * r * 0.37,
-          f * h - 1.96,
-          z,
-        )
-        b.scale.set(r * (1 - f * 0.79), 0.26 + h * 0.18, r * (1 - f * 0.72))
-      }
-    }
-    for (let i = 0; i < 40; i++) {
-      const x = rand() * 64 - 32,
-        z = -17 - rand() * 12,
-        h = rand() * 10
-      box(g, rose, x, h / 2 - 3, z, 2, h, 2)
-      if (i % 3 === 0) mesh(g, new T.ConeGeometry(1.52, 3, 5), slate, x, h - 1.5, z)
-    }
-    box(g, '#517366', 0, -2.5, -6, 38, 0.33, 14)
-    // A few trails of leaves and poppies catch the light on the sill.
-    for (let i = 0; i < 26; i++) {
-      const x = rand() * 6 - 3,
-        y = 0.76 + rand() * 0.34,
-        z = rand() * 0.38 - 0.1
-      rod(g, dark, v(x, 0.78, z), v(x - 0.16, y, z), 0.006)
-      for (let j = 0; j < 8; j++) {
-        const a = mesh(
-          g,
-          new T.IcosahedronGeometry(1, 0),
-          j % 2 ? '#2d5146' : '#73934e',
-          x - rand() * 0.24,
-          y - rand() * 0.28,
-          z,
-        )
-        a.scale.set(0.052, 0.104, 0.026)
-        a.rotation.z = rand() * 3
-      }
-      if (i % 3 === 0)
-        for (let j = 0; j < 5; j++) {
-          const a = j * Math.PI * 0.4
-          const b = mesh(
-            g,
-            new T.IcosahedronGeometry(0.042, 0),
-            '#fe4929',
-            x - 0.16 + 0.045 * Math.cos(a),
-            y + 0.045 * Math.sin(a),
-            z + 0.04,
-          )
-          b.scale.z = 0.5
-        }
-    }
+  for (let j = 0; j < 2; j++)
+    block(ash, 0, 0.073 + j * 0.148, -2.34 - j * 0.24, 10.8, 0.145, 1.51 - j * 0.64)
+  // A single cut slab, with a thumb-worn bevel and a narrow rebate.
+  for (const x of [-0.94, 0.94]) {
+    block(ash, x, 0.31, 0.57, 0.267, 0.62, 0.51)
+    block(ash, x, 0.065, 0.57, 0.39, 0.13, 0.63)
+    block(lime, x, 0.56, 0.57, 0.41, 0.093, 0.605)
+  }
+  block(ash, 0, 0.606, 0.57, 2.64, 0.1, 0.66)
+  block(dark, 0, 0.663, 0.57, 2.7, 0.017, 0.708, 0.002)
+  block(edge, 0, 0.711, 0.57, 2.77, 0.09, 0.785, 0.015)
+  for (let i = 0; i < 23; i++) {
+    const x = -0.86 + i * 0.014 + rand() * 0.012
+    if (i === 6 || i === 11 || i === 18) continue
+    const len = 0.028 + rand() * 0.106
+    rod(stone, '#756b62', v(x, 0.756, 0.916), v(x + 0.015, 0.756, 0.916 - len), 0.0019, 0.0004, 4)
   }
   batch(scene, stone, true)
-  batch(scene, garden, false)
-  scene.background = new T.Color('#ffe9c2')
-  scene.fog = new T.FogExp2('#ffedc9', 0.063)
-  const sun = new T.DirectionalLight(0xffe2bd, 3.6)
-  sun.position.set(4, 5, -4)
+  scene.background = new T.Color('#fffef1')
+  scene.fog = new T.FogExp2('#c3c7cd', 0.038)
+  const sun = new T.DirectionalLight(0xfff2d6, 5.35)
+  sun.position.set(-5.45, 6.3, -6)
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
-  Object.assign(sun.shadow.camera, { left: -5, right: 5, bottom: -5, top: 5, near: 0.1, far: 16 })
-  sun.shadow.normalBias = 0.009
-  sun.shadow.bias = -0.0002
-  const bounce = new T.DirectionalLight(0xfff6ed, 1.38)
-  bounce.position.set(-5, 3, 2)
-  scene.add(bounce, sun, new T.HemisphereLight(0xfff3ec, 0xb197b5, 1.47))
+  sun.shadow.mapSize.set(2048, 2048)
+  Object.assign(sun.shadow.camera, { left: -5, right: 5, bottom: -5, top: 5, near: 0.1, far: 21 })
+  sun.shadow.normalBias = 0.004
+  sun.shadow.bias = -0.00005
+  const skylight = new T.DirectionalLight(0xdbe5ff, 1.86)
+  skylight.position.set(-4, 4, -2)
+  const bounce = new T.DirectionalLight(0xffe6c8, 0.63)
+  bounce.position.set(3, 2, 3)
+  scene.add(sun, skylight, bounce, new T.HemisphereLight(0xe0edff, 0x827e89, 0.84))
 }

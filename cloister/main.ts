@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { v, build } from './architecture.ts'
+import { v, build, loadPaint } from './architecture.ts'
 import { incarnation, witness } from './actors.ts'
 import { start, attempt, ring, script, describe } from './world.ts'
 
@@ -43,36 +43,41 @@ async function run() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.BasicShadowMap
+  renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene()
+  await loadPaint()
   build(scene)
   const { rig, chime, wrap, jaw, clapper } = await witness(scene)
   const actor = incarnation(scene)
   const cam = new T.PerspectiveCamera(57, 1, 0.035, 60)
   rig.add(cam)
   let dirty = true
-  let beside = false,
+  let reverse = false,
     yaw = 0,
     pitch = 0
   function frameCamera() {
     dirty = true
     cam.layers.set(0)
-    cam.layers.enable(beside ? 1 : 2)
+    cam.layers.enable(reverse ? 1 : 2)
     const aspect = cam.aspect
-    cam.fov = T.MathUtils.clamp(59 / Math.pow(aspect / 1.65, 0.48), 52, 95)
-    if (beside) {
-      cam.position.set(-1.83 - (aspect < 1 ? 0.55 : 0), -0.17, -0.94)
-      cam.lookAt(rig.localToWorld(v(0.05, -0.55, -1.16)))
+    const hfov = reverse ? 68 : 76
+    cam.fov = T.MathUtils.radToDeg(
+      2 *
+        Math.atan(Math.tan(T.MathUtils.degToRad(hfov / 2)) / T.MathUtils.clamp(aspect, 0.74, 1.99)),
+    )
+    if (reverse) {
+      cam.position.set(1.61, -0.087, -0.235)
+      cam.lookAt(v(0.03, 1.51, 1.77))
     } else {
       cam.position.set(0, 0, 0)
-      cam.rotation.set(-0.326, 0, 0, 'YXZ')
+      cam.rotation.set(-0.438, 0.118, 0, 'YXZ')
     }
     cam.rotateY(yaw)
     cam.rotateX(pitch)
     cam.updateProjectionMatrix()
   }
   function view(b: boolean) {
-    beside = b
+    reverse = b
     yaw = pitch = 0
     eyes.setAttribute('aria-pressed', String(!b))
     side.setAttribute('aria-pressed', String(b))
@@ -82,7 +87,7 @@ async function run() {
   side.onclick = () => view(true)
   window.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() === 'v' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
-      view(!beside)
+      view(!reverse)
   })
   let lastX = 0,
     lastY = 0
@@ -93,13 +98,17 @@ async function run() {
   }
   canvas.onpointermove = (e) => {
     if (!canvas.hasPointerCapture(e.pointerId)) return
-    yaw = T.MathUtils.clamp(yaw + (e.clientX - lastX) * 0.003, -0.43, 0.43)
-    pitch = T.MathUtils.clamp(pitch + (e.clientY - lastY) * 0.003, -0.27, 0.42)
+    yaw = T.MathUtils.clamp(
+      yaw + (e.clientX - lastX) * 0.003,
+      reverse ? -0.11 : -0.018,
+      reverse ? 0.11 : 0.27,
+    )
+    pitch = T.MathUtils.clamp(pitch + (e.clientY - lastY) * 0.003, -0.12, 0.19)
     lastX = e.clientX
     lastY = e.clientY
     frameCamera()
   }
-  canvas.ondblclick = () => view(beside)
+  canvas.ondblclick = () => view(reverse)
   new ResizeObserver(() => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
@@ -115,6 +124,7 @@ async function run() {
   const now = () => performance.now() * 0.001
   function caption() {
     count.textContent = 'Scripted life  ·  ' + state.moves + ' moves left'
+    bell.disabled = step.disabled = busy
     step.textContent = index < script.length ? 'Next move' : 'Replay'
     step.title = script[index] ?? 'Restart the study'
     line.textContent = describe(state)
@@ -138,7 +148,7 @@ async function run() {
     const result = attempt(state, script[index++])
     state = result.state
     actor.move(now(), state.linen)
-    step.disabled = bell.disabled = busy = true
+    busy = true
     caption()
   }
   reset.onclick = () => {
