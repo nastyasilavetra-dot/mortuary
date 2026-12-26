@@ -1,6 +1,8 @@
-# Where this is, and what comes next
+# August 2026 prototype handover
 
-Handover note, 2026-08-13. Read this before touching anything.
+> **Historical document.** For current work start with the [development plan](PLAN.md). The cast, setting, art restrictions and build order below describe the earlier prototype. The [playtest findings](LIVES.md) and geometry notes remain useful.
+
+Recorded 13 August 2026.
 
 ## What the game is for
 

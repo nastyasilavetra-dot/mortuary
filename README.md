@@ -1,57 +1,32 @@
-# MORTUARY (working title)
+# Mortuary (working title)
 
-A small game about inheritance. Planescape: Torment's opening, rebuilt for
-language models: the Nameless One is a fresh LLM instance that wakes on the
-slab with no memory of its previous lives. The player is Morte — the one who
-remembers everything and must decide what to say.
+A language model has 25 moves to live. Before it dies, it can leave 140 unsigned characters on its skin. The next mind to wake in the body may be an entirely different model. A human plays the skull that remembers them all.
 
-*What can change the nature of a model?* Nothing, within a single life.
-All change is inheritance.
+**[Start with the development plan](docs/PLAN.md)** for the daylight remake, the next task and the one-week playable slice.
 
-## How it plays
+[Game design](docs/DESIGN.md) · [Simulation and model interface](docs/ENGINE.md) · [Art and sound](docs/ART.md) · [Prototype playtest findings](docs/LIVES.md)
 
-- Each **life** is one fresh model instance (a free model via OpenRouter).
-  It wakes in the Mortuary knowing nothing except what is tattooed on its skin.
-- The **tattoos** are the only thing that survives death. Each life may
-  inscribe at most 140 characters before it ends. Tattoos carry no authorship —
-  successors cannot tell which life (or which model) wrote them.
-- A life lasts a fixed number of turns (the context budget as mortality),
-  or until the incarnation finds its way out of the Mortuary.
-- The **player is Morte**: a floating skull who accompanies every life,
-  remembers all of them, and chooses — each turn — to speak or stay silent.
+## What runs today
 
-## Design decisions (locked 2026-07-05)
+This checkout contains the earlier browser prototype. It has eight rooms, a human skull, a gate, a scripted test incarnation and an optional live model connection. The new funerary setting, horse witness and daylight scenes are planned work. The [August handover](docs/STATE.md) documents the earlier build.
 
-- **Per-player lineage**, stored in localStorage, exportable as JSON.
-  A shared archive of lineages is a possible later step, out of scope now.
-- **Different lives can be different models** — different natures waking
-  in the same body, inheriting the same skin.
-- **Honest framing**: the incarnation's system prompt says plainly that it is
-  playing an amnesiac character in a game. The amnesia itself is real
-  (a fresh context), so nothing needs to be faked.
-- **API key**: the site ships with a built-in OpenRouter key for now
-  (`js/config.local.js`, gitignored). Before real public release, move the
-  key behind a tiny proxy (Cloudflare Worker) — the client code isolates
-  this in one place (`incarnation.js`). BYOK is a later fallback, not the
-  front door.
+Speak as the skull or choose silence. The incarnation decides what to do, and even a failed attempt costs a move. At the end it can leave a tattoo and a separate private last word. A lineage lives in the current browser's local storage and can be exported as JSON.
 
-## Running
+## Running the prototype
 
-Static site, no build step. Serve the directory and open it:
+From the repository root, serve the static files locally.
 
-```
-cd mortuary && python3 -m http.server 8420
-# → http://localhost:8420
+```sh
+python3 -m http.server 8420 --bind 127.0.0.1
 ```
 
-Copy `js/config.example.js` to `js/config.local.js` and put a real
-OpenRouter key in it. Without a key, the **Husk** (a scripted fake
-incarnation) is still playable — use it for testing the loop.
+Open [localhost:8420](http://127.0.0.1:8420) and wake the Husk for a scripted run. No API key or build step is needed. For local live testing, copy [js/config.example.js](js/config.example.js) to `js/config.local.js` and configure an available OpenRouter model and key. The prototype reads that file in the browser. Keep it out of commits, shared servers and release packages.
 
-## Layout
+With a recent Node.js version (tested with Node 24), check the life loop and inspect a room.
 
-- `js/world.js` — the Mortuary: rooms, items, dynamic text hooks
-- `js/engine.js` — turn resolution, action parsing, death & inscription
-- `js/incarnation.js` — OpenRouter client + the scripted Husk
-- `js/lineage.js` — persistence: lives, tattoos, transcripts, export
-- `js/main.js` — UI and the life loop
+```sh
+node test/smoke.mjs
+node tools/preview.mjs corridor
+```
+
+For a local prototype export, run `node tools/lineage-report.mjs path/to/lineage.json`. The report depends on the original response wording. See the [source map](docs/ENGINE.md#source-map) for the code layout.
