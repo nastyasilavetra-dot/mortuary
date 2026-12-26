@@ -6,6 +6,8 @@ A language model has 25 moves to live. Before it dies, it can leave 140 unsigned
 
 [Game design](docs/DESIGN.md) · [Simulation and model interface](docs/ENGINE.md) · [Art and sound](docs/ART.md) · [Prototype playtest findings](docs/LIVES.md)
 
+[Run the new Western Cloister study](cloister/README.md) to test the two horse views and a single interaction. It uses a scripted life.
+
 ## What runs today
 
 This checkout contains the earlier browser prototype. It has eight rooms, a human skull, a gate, a scripted test incarnation and an optional live model connection. The new funerary setting, horse witness and daylight scenes are planned work. The [August handover](docs/STATE.md) documents the earlier build.

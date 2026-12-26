@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mortuary · Western Cloister</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#f0e5cd;--brass:#c4b9a5;--ink:#12151b}
+body{margin:0;background:var(--ink);color:var(--cream);font:16px Georgia,serif}
+main{height:100dvh;display:flex;flex-direction:column}
+header,footer,nav,.actions{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:18px;padding:16px 3.5vw}
+header{border-bottom:1px solid #544f4b}
+h1{margin:0;font-weight:400;font-size:clamp(18px,3vw,30px);letter-spacing:-.04em}
+small,.note,output{color:var(--brass);font:11px/1.4 monospace;text-transform:uppercase;letter-spacing:.12em}
+button{color:inherit;background:transparent;font:inherit;padding:10px 15px;border:1px solid #66645f;cursor:pointer}
+button:hover{background:#29424a}
+button[aria-pressed=true],#step{color:var(--ink);background:var(--cream)}
+#step{min-width:136px}
+#step:hover{background:var(--brass)}
+button:disabled{opacity:.65}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+#field{position:relative;flex:1;min-height:0;background:#263644}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.note{position:absolute;left:0;right:0;bottom:0;text-align:center;color:var(--cream);padding:42px 5px 12px;background:linear-gradient(transparent,#071318cc);pointer-events:none}
+footer{min-height:114px;border-top:1px solid #544f4b}
+p{margin:6px 0 0;font-size:clamp(16px,1.6vw,21px);line-height:1.3}
+.actions{gap:9px;flex:none}
+#reset{border:0;color:var(--brass);padding:8px}
+@media(max-width:800px){
+ header,footer{padding:12px 4%;gap:10px}
+ footer{align-items:stretch;flex-direction:column}
+ button{padding:9px 8px;font-size:15px}
+ .actions{justify-content:space-between}
+ #step{flex:1}
+ #info{min-height:72px}
+ small,.note,output{font-size:10px}
+ .note{font-size:9px;letter-spacing:.04em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ header,footer{flex-direction:row;align-items:center;padding:4px 2%;min-height:50px}
+ h1{font-size:19px}
+ small,.note{display:none}
+ #info{min-height:0}
+ #step{min-width:95px}
+ p{font-size:14px;margin:0}
+ button{font-size:14px;padding:7px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>Mortuary &nbsp; / &nbsp; II</small><h1>Western Cloister</h1></div>
+<nav aria-label="View"><button id="eyes" aria-pressed="true">Eyes</button><button id="side" aria-pressed="false">Shoulder</button></nav>
+</header>
+<div id="field"><canvas aria-label="The cloister from the witness's perspective"></canvas>
+<div class="note">Drag to look &nbsp; · &nbsp; V to switch &nbsp; · &nbsp; Double-click to centre</div></div>
+<footer>
+<div id="info"><output id="count">Loading</output><p aria-live="polite" id="line"></p></div>
+<div class="actions"><button id="ring" disabled>Ring bell</button><button id="step" disabled>Next move</button><button id="reset">Reset</button></div>
+</footer>
+</main>
+<script type="module" src="./main.ts"></script>
+</body></html>

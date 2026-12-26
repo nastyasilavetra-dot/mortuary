@@ -17,6 +17,12 @@
 
 The implemented build is plain JavaScript with a vendored Three.js r169. The proposed browser stack is TypeScript for the simulation and adapters, Three.js/WebGL with GLSL for the scene, Web Audio, and Blender to GLB for assets. Start at the observation and action boundary. Avoid making an all-at-once port a prerequisite for playing the first room. If a build step is added, document it in the README and bundle dependencies locally.
 
+## Smallest object model
+
+The [first study](../cloister/world.ts) uses four properties. Portable permits pickup, wearable permits wearing, surface permits putting an item on it, and actions lists particular interactions. An empty list means no special action. Generic rules like putting something on a bench can still apply. Keep the list short. Add another property when we actually need to share a rule across objects.
+
+The cloth has exactly one current location among bench, hand, wrist and bell. This is mutable state. The material, sound and view derive the relevant behaviour from that location. No separate worn, held or muffled flags. The following example describes a possible later expansion to two bells and live models.
+
 ## One turn from both sides
 
 The simulation owns the facts. Build a short, situated description for the incarnation and a rendered scene for the witness from the same facts. A text model never has to navigate pixels. Neither the rendering engine nor a second narrator decides whether an action succeeded.

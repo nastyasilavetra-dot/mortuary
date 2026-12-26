@@ -11,9 +11,10 @@ A model wakes on a slab with someone else's advice written on its arms. It can s
 | Status | Evidence or next move |
 | --- | --- |
 | Working prototype | [Baseline at 3a64d0b](https://github.com/nastyasilavetra-dot/mortuary/tree/3a64d0b2eb6e199f610fa226690df07baa766316). Eight rooms, an outside scene, a scripted Husk, live OpenRouter path, life cycle and local lineage. The old cast and setting are being retired. |
-| Art experiment complete outside the game | [Horse study and file inventory](ART.md#horse-study). Rebuilt two-part mesh and working browser ink shader. Neither is integrated. |
-| Next | **D1.** Run the baseline. Make the Western Cloister the first interactive scene test. Use the same linen and bell interaction in the headless simulation and daylight scene. |
-| Unstarted | New rooms, actions, human controls, body views, sound, model comparison and packaged slice. This documentation change ships no new gameplay. |
+| Western Cloister II · 26 December | [Second room study](../cloister/README.md) in [PR 2](https://github.com/nastyasilavetra-dot/mortuary/pull/2). Revised the same room with a bare interior, painted stone, bone and linen, and a reverse over the incarnation's shoulder. [First version](https://github.com/nastyasilavetra-dot/mortuary/tree/75e5678e5bec9115737b70efac9ae80cd5866a26/cloister) retained for comparison. |
+| Checks | Original smoke test, two simulation tests and TypeScript build passed. Compared the fourth observation with both rendered views on desktop and portrait sizes. The cloth covers the bell. The hand, sleeve and wrap are provisional. |
+| Next | Review how much of the reach the shoulder should conceal. Then replace the six scripted moves with a text-only incarnation using the same resolver. The muffled bell is a test interaction. Horse locomotion remains undecided. |
+| Later | Connect the life cycle, test a second life, and expand objects and architecture only as the interactions call for them. The earlier four-room list is a pool of possibilities. |
 
 Read the relevant brief before picking up a task.
 
@@ -42,11 +43,11 @@ Working schedule counted from implementation kickoff. Each row ends in something
 | D2 | Connect the life loop to that scene. Implement the text path, one pinned model, speech and silence, a deliberate bell signal and the clock. Script a short test life too. | A text model acts in the scene. A failed attempt costs one move. Muting or skipping animation changes no outcome. |
 | D3 | Join the Chapel of Waking to the cloister. Add wake, decline, death, inscription, curtain call and a second awakening. Preserve export. | Two consecutive Husk lives demonstrate inheritance and isolation. A reload after death recovers the lineage. |
 | D4 | Write the [room interactions](DESIGN.md#one-week-geography), an optional way out, a recognition encounter and one irrelevant persistent detail. Add the other two locations only if the first pair works. | A direct departure and a life spent exploring can both end and pass on ink. Ignoring the encounter never blocks a successor. |
-| D5 | Compose final shots for the chosen rooms. Replace the most visible placeholders, check the hinge, add small gestures, distinct bell sounds, body close-ups and readable text. | A first-time observer understands who acts, what changed and how to reply or be silent. Verify at play size with sound off as well. |
+| D5 | Compose final shots for the chosen rooms. Replace the most visible placeholders, check the hinge, add small gestures, a distinct damped sound, readable body details and text. | A first-time observer understands who acts, what changed and how to reply or be silent. Verify at play size with sound off as well. |
 | D6 | Run the [comparison sessions](#what-to-watch-in-playtests). Triage failed intents, missing world responses and misleading art. Test slow or failed inference. | Record concrete examples against the build and prompt version. Implement the highest-value missing interaction and add a regression case. |
 | D7 | Freeze content, exercise both endings and a successor, verify the offline Husk and live path, package the browser build and write the handover. | Another person can run the slice from the package and reproduce the checks below. Record untested cases explicitly. |
 
-**If time slips**, fold belongings into the chapel and let the garden be visible from the cloister. Cut extra NPCs, new drift controls, detailed decoration and additional camera coverage before cutting the second life, a real detour or the text-only path. If live inference is unavailable, label the result a scripted preview and keep the live test open.
+**If time slips**, fold belongings into the chapel and defer the garden. Cut extra NPCs, new drift controls, detailed decoration and additional camera coverage before cutting the second life, a real detour or the text-only path. If live inference is unavailable, label the result a scripted preview and keep the live test open.
 
 ## What to watch in playtests
 
