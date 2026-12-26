@@ -56,6 +56,10 @@ The human may know things the incarnation doesn't. Keep the witness brief and ar
 
 Treat the ten-entry rule as a minimum, independent of how much skin fits in one shot. If the tenth inscription is relevant, a text-only incarnation can still read it. Do not hand a successor an automatic summary of what earlier authors meant.
 
+## First room scope
+
+Start with a bench, linen and one bell in a short run of arcade. Wear the linen on a wrist or wind it around the bell. Either way the location of one object changes. The red shoes, basin, other bell and garden are candidates for later tests. The [two horse views](ART.md#the-horse-owns-both-views) apply across all rooms.
+
 ## One-week geography
 
 Four working locations and roughly a dozen meaningful things to interact with. The following staging is a proposal for playtesting. Each room needs a reason for someone to interrupt a sensible journey.

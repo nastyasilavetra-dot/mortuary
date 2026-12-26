@@ -10,20 +10,15 @@ Keep the slight gothic fantasy in proportions, materials and customs. The settin
 
 The references are a moodboard. Take the deep space of an architectural print, the strange colour separation of an old illustration, the scale of ornament on a garment, the intimacy of a 1990s dungeon crawler. An object seen close up can fill the screen for a moment. None of this requires copying a composition, recreating a particular game interface or putting a retro filter on everything.
 
-## First shot to build
+## The horse owns both views
 
-**Working study · Western Cloister.** See the [linen and bell test](ENGINE.md#one-turn-from-both-sides).
+Default to the horse's eyes. The only alternative is a view just beside and slightly in front of the horse. The observer can switch at any time, including during a movement. Both views are relative to the horse. No other camera positions, scripted cuts or object close-ups. Bring an object towards the witness if it needs to be seen in detail.
 
-1. Frame the walk at an angle. A near stone rib cuts into the frame. Beyond it, a readable stretch of floor leads towards the garden. Light reflected off wet stone separates the horse's lower jaw from the shadow behind it.
-2. The incarnation's hand enters to examine the linen. A few lines of ink turn around the wrist and disappear from view. A close shot can give the human time to read the same words as the model.
-3. The horse inclines its head. The smaller bell comes within reach. When the cloth goes round it, leave that change visible in the wider shot.
-4. Hold long enough for the human to decide how to answer. Let a breeze or a drip continue while inference is pending. No new action is implied by the wait.
-
-This is a staging proposal. Keep the composition if it makes movement, distance and choice legible. Move the camera or simplify the set if another column swallows the jaw.
+The [first study](../cloister/README.md) tests this from one position. Dragging to look and switching views have no meaning to the incarnation and cost no time. Whether the horse can travel, or deliberately signal by turning, is still open. The eye view hides its own skull and uses a simplified attachment for the bell.
 
 ## How the image is made
 
-- **Space.** Compose a few deliberate views. Build real geometry for floors, openings, steps, silhouettes that occlude actors and props that change hands. Use illustrated layers for distant gardens, architecture and sky. Inspect the view from each intended camera. A doorway needs a hole in the wall.
+- **Space.** Stage the scene for both horse views. Build real geometry for floors, openings, steps, silhouettes that occlude actors and props that change hands. Use illustrated layers for distant gardens, architecture and sky. Inspect the view from each intended camera. A doorway needs a hole in the wall.
 - **Characters.** Give the hero physical presence through movement and partial views. A hand, shoulder, footfall or reflection can carry an action. Keep the horse in the space with the protagonist. Use real pivots for the jaw and hanging fittings. Test a gesture before producing a full set of animations.
 - **Light and colour.** Start with dirty ivory, bottle green, tarnished silver, muted pinks and blue-grey shadow. Try saturated blue cloth and small deep reds where the eye should pause. Test a light exterior and a shaded interior with the same object.
 - **Print treatment.** Start from the horse viewer's Ink mode. It uses bands of colour, dark contours, grain and directional marks. Preserve readable edges in motion. Compare coarse and subtle settings at actual play size. Watch for crawling speckles, crushed shadows and unreadable fingers. Keep controls and readable text out of the post-process.
@@ -34,7 +29,7 @@ This is a staging proposal. Keep the composition if it makes movement, distance 
 
 The observer is an elongated ivory funeral-horse skull with an articulated lower jaw. The recognisable silhouette comes first. The horse may look attentive, vain or entirely absent depending on angle and timing. It needs no glowing eye animation to explain its attitude.
 
-**Asset status on 26 December 2026.** These files were made in a separate study and are saved with the project owner's files. They are not in this repository. Locate by exact filename if you have access. A checkout alone can use a placeholder with separate cranium and jaw objects.
+**Asset status on 26 December 2026.** These files were made in a separate study and are saved with the project owner's files. The source files are outside the repository. A lighter derivative is now in the [first study](../cloister/README.md). Locate by exact filename if you have access. A checkout alone can use a placeholder with separate cranium and jaw objects.
 
 | File | Use |
 | --- | --- |
@@ -51,7 +46,7 @@ The viewer uses Three.js r180. The prototype vendors r169. Use one compatible ru
 
 ## Sound and agency
 
-Two bells should be distinguishable by ear and by a short description. Give each a clear strike, resonant body and natural decay. Wrapping one changes its decay and attack. Check the result against quiet rain, cloth and the small sounds of movement. Test headphones, small speakers and muted playback.
+If a second bell is added, the two bells should be distinguishable by ear and by a short description. Give each a clear strike, resonant body and natural decay. Wrapping one changes its decay and attack. Check the result against quiet rain, cloth and the small sounds of movement. Test headphones, small speakers and muted playback.
 
 An idle movement might occasionally provoke a very small involuntary ring. Try this after intentional signalling works. Keep its cause in the event record. Let the life hear the sound without telling it what the human meant. If players start treating silence as an unreliable control, remove incidental strikes from the first slice.
 
