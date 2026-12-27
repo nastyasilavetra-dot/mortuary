@@ -1,67 +1,710 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mortuary · Western Cloister</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--cream:#f0e5cd;--brass:#c4b9a5;--ink:#12151b}
-body{margin:0;background:var(--ink);color:var(--cream);font:16px Georgia,serif}
-main{height:100dvh;display:flex;flex-direction:column}
-header,footer,nav,.actions{display:flex;align-items:center}
-header,footer{justify-content:space-between;gap:18px;padding:16px 3.5vw}
-header{border-bottom:1px solid #544f4b}
-h1{margin:0;font-weight:400;font-size:clamp(18px,3vw,30px);letter-spacing:-.04em}
-small,.note,output{color:var(--brass);font:11px/1.4 monospace;text-transform:uppercase;letter-spacing:.12em}
-button{color:inherit;background:transparent;font:inherit;padding:10px 15px;border:1px solid #66645f;cursor:pointer}
-button:hover{background:#29424a}
-button[aria-pressed=true],#step{color:var(--ink);background:var(--cream)}
-#step{min-width:136px}
-#step:hover{background:var(--brass)}
-button:disabled{opacity:.65}
-button:focus-visible{outline:2px solid white;outline-offset:3px}
-#field{position:relative;flex:1;min-height:0;background:#263644}
-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-canvas:active{cursor:grabbing}
-.note{position:absolute;left:0;right:0;bottom:0;text-align:center;color:var(--cream);padding:42px 5px 12px;background:linear-gradient(transparent,#071318cc);pointer-events:none}
-footer{min-height:114px;border-top:1px solid #544f4b}
-p{margin:6px 0 0;font-size:clamp(16px,1.6vw,21px);line-height:1.3}
-.actions{gap:9px;flex:none}
-#reset{border:0;color:var(--brass);padding:8px}
-@media(max-width:800px){
- header,footer{padding:12px 4%;gap:10px}
- footer{align-items:stretch;flex-direction:column}
- button{padding:9px 8px;font-size:15px}
- .actions{justify-content:space-between}
- #step{flex:1}
- #info{min-height:72px}
- small,.note,output{font-size:10px}
- .note{font-size:9px;letter-spacing:.04em}
-}
-@media(max-height:500px) and (orientation:landscape){
- header,footer{flex-direction:row;align-items:center;padding:4px 2%;min-height:50px}
- h1{font-size:19px}
- small,.note{display:none}
- #info{min-height:0}
- #step{min-width:95px}
- p{font-size:14px;margin:0}
- button{font-size:14px;padding:7px}
-}
-</style>
-</head>
-<body>
-<main>
-<header>
-<div><small>Mortuary &nbsp; / &nbsp; II</small><h1>Western Cloister</h1></div>
-<nav aria-label="View"><button id="eyes" aria-pressed="true">Eyes</button><button id="side" aria-pressed="false">Shoulder</button></nav>
-</header>
-<div id="field"><canvas aria-label="The cloister from the witness's perspective"></canvas>
-<div class="note">Drag to look &nbsp; · &nbsp; V to switch &nbsp; · &nbsp; Double-click to centre</div></div>
-<footer>
-<div id="info"><output id="count">Loading</output><p aria-live="polite" id="line"></p></div>
-<div class="actions"><button id="ring" disabled>Ring bell</button><button id="step" disabled>Next move</button><button id="reset">Reset</button></div>
-</footer>
-</main>
-<script type="module" src="./main.ts"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mortuary · Western Cloister</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #192826;
+        --paper: #f7f4e7;
+        --rule: #a7a79b;
+        --red: #902e20;
+        --pad: 3.2vw;
+        --small: 14px;
+        --body: 17px;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          400 var(--body)/1.42 Georgia,
+          'Times New Roman',
+          serif;
+      }
+      button,
+      input,
+      select,
+      dialog,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        font: inherit;
+      }
+      h1,
+      h2,
+      h3,
+      strong,
+      .primary,
+      #title,
+      #pages summary {
+        font-weight: 700;
+      }
+      label,
+      small,
+      #meta,
+      nav,
+      .note,
+      #log,
+      #status,
+      #warning,
+      #error,
+      #connection p,
+      #connection a {
+        font-size: var(--small);
+      }
+      label,
+      small {
+        display: block;
+      }
+      main {
+        height: 100dvh;
+        min-height: 430px;
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      footer,
+      nav,
+      .row,
+      .brand,
+      button,
+      .tools,
+      .actions {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        gap: 20px;
+        padding: 14px var(--pad);
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+      }
+      .brand {
+        gap: 12px;
+      }
+      .brand svg {
+        width: 29px;
+        height: 44px;
+      }
+      button,
+      input,
+      select {
+        background: transparent;
+        border-radius: 0;
+        border: 0;
+        padding: 9px 12px;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button {
+        justify-content: center;
+        gap: 9px;
+        white-space: nowrap;
+      }
+      button:hover,
+      select:hover {
+        background: #eae6d8;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        stroke-width: 1.4;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      nav {
+        gap: 5px;
+      }
+      nav button {
+        padding: 7px 13px;
+        border-bottom: 1px solid transparent;
+      }
+      nav button[aria-pressed='true'] {
+        border-color: currentColor;
+      }
+      #motion {
+        padding-inline: 8px;
+        width: 34px;
+      }
+      #records {
+        border-left: 1px solid var(--rule);
+        margin-left: 16px;
+        padding: 6px 1px 6px 24px;
+      }
+      #field {
+        position: relative;
+        flex: 1;
+        min-height: 145px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      .note {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        text-align: center;
+        padding: 28px 4px 9px;
+        background: linear-gradient(transparent, #f7f4e7ed 95%);
+        pointer-events: none;
+      }
+      footer {
+        position: relative;
+        min-height: 132px;
+        border-top: 1px solid var(--rule);
+        gap: 3vw;
+        padding-block: 16px;
+      }
+      #info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        max-height: 32vh;
+        overflow: auto;
+      }
+      #meta {
+        margin-bottom: 5px;
+      }
+      #title {
+        white-space: pre-wrap;
+      }
+      #detail .bad,
+      #error,
+      #problem,
+      #meta[data-urgent] {
+        color: var(--red);
+      }
+      #log {
+        padding: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        margin-top: 6px;
+      }
+      .actions {
+        gap: 20px;
+        flex-shrink: 0;
+      }
+      .primary {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 11px 22px;
+        min-width: 130px;
+        gap: 18px;
+      }
+      .primary:hover {
+        background: #354540;
+      }
+      .primary svg {
+        width: 22px;
+      }
+      #choice {
+        width: clamp(195px, 22vw, 296px);
+        min-width: 0;
+      }
+      select,
+      input {
+        width: 100%;
+        border-bottom: 1px solid #898c7f;
+        padding: 6px 0;
+      }
+      #reply {
+        flex: none;
+        width: clamp(340px, 35vw, 520px);
+      }
+      input::placeholder {
+        color: var(--ink);
+        opacity: 1;
+      }
+      .tools {
+        justify-content: space-between;
+        margin-top: 10px;
+        gap: 8px;
+      }
+      .tools button {
+        padding: 9px 14px;
+      }
+      #ring {
+        padding-left: 4px;
+      }
+      #ring[aria-pressed='true'] {
+        outline: 1px solid currentColor;
+        padding-left: 10px;
+      }
+      #ring[aria-pressed='true']:after {
+        content: '✓';
+      }
+      footer[aria-busy='true'] :is(.actions, form) {
+        visibility: hidden;
+      }
+      footer[aria-busy='true'] #status {
+        position: absolute;
+        right: var(--pad);
+        bottom: 35%;
+      }
+      #warning,
+      #error {
+        padding: 5px var(--pad);
+      }
+      dialog {
+        background: var(--paper);
+        border: none;
+        border-left: 1px solid var(--ink);
+        width: min(500px, 100%);
+        height: 100dvh;
+        max-height: 100%;
+        max-width: 100%;
+        margin: 0 0 0 auto;
+        padding: 0;
+        overflow: hidden;
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      dialog::backdrop {
+        background: #16241e57;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      dialog .row {
+        padding: 22px 24px 4px 28px;
+      }
+      dialog nav {
+        border-bottom: 1px solid var(--rule);
+        padding: 10px 18px 0;
+        gap: 0;
+      }
+      dialog nav button {
+        padding: 10px;
+      }
+      #connection {
+        overflow: auto;
+        padding: 22px 28px;
+      }
+      #connection .row {
+        padding: 0;
+      }
+      #connection p {
+        margin: 12px 0;
+      }
+      #connection label {
+        margin-top: 23px;
+      }
+      #connection .tools {
+        margin-top: 24px;
+      }
+      #forget {
+        padding: 5px 0;
+        text-decoration: underline;
+      }
+      #pages {
+        overflow: auto;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+        padding: 22px 28px 60px;
+      }
+      #pages p {
+        margin: 7px 0 14px;
+        white-space: pre-wrap;
+      }
+      #pages h3 {
+        margin-top: 20px;
+      }
+      #pages article {
+        border-bottom: 1px solid var(--rule);
+        padding: 17px 0 3px;
+      }
+      summary {
+        padding: 10px 0;
+      }
+      details {
+        border-bottom: 1px solid var(--rule);
+      }
+      details article:last-child {
+        border: none !important;
+      }
+      #export {
+        border: 1px solid var(--rule);
+        margin-top: 24px;
+      }
+      @media (max-width: 840px) {
+        header,
+        footer {
+          padding: 11px 4%;
+          gap: 12px;
+        }
+        header nav {
+          gap: 0;
+        }
+        header button {
+          padding: 6px 7px;
+        }
+        .brand {
+          gap: 6px;
+        }
+        .brand svg {
+          width: 25px;
+        }
+        #records {
+          margin-left: 8px;
+          padding-left: 12px;
+        }
+        footer {
+          align-items: stretch;
+          flex-direction: column;
+          min-height: 0;
+        }
+        footer[aria-busy='true'] #status {
+          bottom: 24px;
+          right: 4%;
+        }
+        .actions {
+          gap: 12px;
+          justify-content: space-between;
+        }
+        .primary {
+          min-width: 124px;
+          padding: 10px 14px;
+        }
+        #reply {
+          width: 100%;
+        }
+        #info {
+          max-height: 26vh;
+        }
+        #choice {
+          flex: 1;
+        }
+        .tools {
+          margin-top: 8px;
+        }
+      }
+      @media (max-width: 580px) {
+        :root {
+          --body: 16px;
+          --small: 13px;
+        }
+        .brand svg,
+        #records span,
+        .note span {
+          display: none;
+        }
+        #motion {
+          width: 24px;
+          padding: 3px;
+        }
+        #records {
+          padding-left: 8px;
+          margin-left: 5px;
+        }
+        #ask,
+        #skip,
+        #another {
+          white-space: normal;
+          line-height: 1.15;
+          padding: 3px;
+        }
+        #actions:has(#ask:not([hidden])) {
+          flex-wrap: wrap;
+        }
+        #actions #ask {
+          order: 3;
+          width: 100%;
+        }
+        #pages,
+        #connection {
+          padding: 16px 20px 40px;
+        }
+        dialog nav {
+          padding-left: 10px;
+        }
+        dialog nav button {
+          padding-inline: 7px;
+        }
+      }
+      @media (max-width: 370px) {
+        .tools {
+          gap: 4px;
+        }
+        .tools button {
+          min-width: 0;
+          padding: 8px;
+        }
+        header {
+          gap: 4px;
+        }
+        header button {
+          padding-inline: 4px;
+        }
+        dialog nav button {
+          padding-inline: 5px;
+        }
+      }
+      @media (max-height: 540px) and (orientation: landscape) {
+        main {
+          min-height: 340px;
+        }
+        header,
+        footer {
+          flex-direction: row;
+          align-items: center;
+          padding: 6px 2%;
+          min-height: 43px;
+        }
+        .brand svg,
+        .brand small,
+        .note {
+          display: none;
+        }
+        #info {
+          max-height: 31vh;
+        }
+        #reply {
+          width: 42%;
+        }
+        #choice {
+          max-width: 30vw;
+        }
+        button,
+        .tools button,
+        .primary {
+          padding: 6px;
+          min-width: 0;
+        }
+        input {
+          padding: 3px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 36 54" aria-hidden="true">
+            <path
+              d="M18 1v14m-5-7h10M3 47V27Q3 15 18 8q15 7 15 19v20m-26-3V28q0-9 11-15 11 6 11 15v16M1 47h34M7 51h22M11 39q3-3 3-9 0-4 4-5 4 1 4 5 0 6 3 9zM18 21v4"
+            />
+            <circle cx="18" cy="41" r="1.5" fill="currentColor" />
+          </svg>
+          <div>
+            <small>Mortuary</small>
+            <h1>Western Cloister</h1>
+          </div>
+        </div>
+        <nav aria-label="Witness controls">
+          <button id="motion" aria-label="Pause courtyard motion">Ⅱ</button>
+          <button id="eyes" aria-pressed="true">Eyes</button
+          ><button id="side" aria-pressed="false">Shoulder</button>
+          <button id="records" aria-label="Records" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 4q6-1 10 2 4-3 10-2v15q-6-1-10 2-4-3-10-2zM12 6v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"
+              /></svg
+            ><span>Records</span>
+          </button>
+        </nav>
+      </header>
+      <div id="field">
+        <canvas aria-label="Western Cloister. Drag to look, double-click to centre."></canvas>
+        <div class="note">
+          Drag to look<span>
+            &nbsp; · &nbsp; V to switch &nbsp; · &nbsp; Double-click to centre</span
+          >
+        </div>
+      </div>
+      <div id="warning" hidden>
+        Browser storage unavailable. Export completed lives before closing.
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <footer>
+        <div id="info">
+          <div aria-live="polite">
+            <div id="meta"></div>
+            <p id="title">Opening the cloister…</p>
+            <p id="detail"></p>
+          </div>
+          <button id="log" hidden>Read this life</button>
+        </div>
+        <div class="actions" id="actions" hidden>
+          <button id="ask" hidden>Ask for a last word</button>
+          <div id="choice">
+            <label for="mind">Incarnation</label
+            ><select id="mind"></select>
+          </div>
+          <button class="primary" id="start">
+            <span>Start</span
+            ><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 8h21m-7-6 7 6-7 6" /></svg>
+          </button>
+        </div>
+        <form id="reply" hidden>
+          <input id="words" maxlength="500" autocomplete="off" aria-label="Words of the horse" />
+          <div class="tools">
+            <button type="button" id="ring" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 18q3-2 3-8a6 6 0 0 1 12 0q0 6 3 8zM10 21q2 2 4 0M12 2v2M3 6l-1 3m19-3 1 3"
+                /></svg
+              >Ring once
+            </button>
+            <button class="primary" id="send">Silence</button>
+          </div>
+        </form>
+        <div class="actions" id="recovery" hidden>
+          <button id="another" hidden>Choose another model</button
+          ><button id="skip">Skip farewell</button><button class="primary" id="retry">Retry</button>
+        </div>
+        <div id="status" role="status"></div>
+        <button id="reload" hidden>Reconnect</button>
+      </footer>
+    </main>
+    <dialog id="connection" aria-labelledby="providerTitle">
+      <div class="row">
+        <h2 id="providerTitle">Play with OpenRouter</h2>
+        <button id="cancel" aria-label="Close connection">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M4 20 20 4" /></svg>
+        </button>
+      </div>
+      <p>
+        The same model plays one life. Your words, the scene, readable tattoos and this life’s
+        exchanges go to OpenRouter and its provider. Your private book remains here.
+      </p>
+      <label for="models">Free text models</label>
+      <select id="models"></select>
+      <p id="catalogue" role="status"></p>
+      <div id="auth">
+        <label for="token">OpenRouter API key</label>
+        <input
+          type="password"
+          id="token"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="none"
+        />
+        <p>
+          Held in this tab until you reload or close it.
+          <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer noopener"
+            >Create a limited key</a
+          >
+        </p>
+      </div>
+      <button id="forget" hidden>Forget key</button>
+      <p id="problem" role="alert" hidden></p>
+      <div class="tools">
+        <button id="back">Cancel</button><button id="use" class="primary">Use model</button>
+      </div>
+    </dialog>
+    <dialog id="book" aria-labelledby="bookTitle">
+      <div class="row">
+        <div>
+          <small>For the horse alone</small>
+          <h2 id="bookTitle">Records</h2>
+        </div>
+        <button id="close" aria-label="Close records">
+          <svg viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4" /></svg>
+        </button>
+      </div>
+      <nav aria-label="Sections">
+        <button id="brief">World</button><button id="current">This life</button
+        ><button id="skin">Tattoos</button><button id="past">Past lives</button>
+      </nav>
+      <div id="pages" tabindex="0">
+        <section id="world">
+          <small>What the horse knows</small>
+          <p>
+            You are what remains of the funeral horse. You brought this body here. You have brought
+            it here several times, in fact.
+          </p>
+          <p>
+            The one waking up has no memory of the journey. You may tell them everything you know,
+            make something up, or keep them company in silence. These pages are yours alone.
+          </p>
+          <h3>Who can be buried here</h3>
+          <p>
+            The dead must be recognised before burial. Anyone can supply a name. A witness must
+            remember something particular about them. How they took their tea will do. Once, a man
+            was buried on the strength of an exceptionally irritating whistle.
+          </p>
+          <p>
+            When nobody comes forward, they ask the horse that drew the cart. You know this body
+            very well. You have yet to establish whether you have ever met the person in it.
+          </p>
+          <h3>The western cloister</h3>
+          <p>
+            The steps beyond the arches lead out. Nothing bars the way. Leaving ends this life, even
+            on the first move.
+          </p>
+          <p>
+            The red linen on the bench can be picked up, put back, wound around a wrist or tied over
+            the mouth of your bell. It must be in hand before it can be tied. Unwrapping it frees it
+            again.
+          </p>
+          <p>
+            Only you can ring. Cloth dulls the note. Your signal arrives before their next action.
+            If they take the linen off in response, they will still have heard the muffled sound.
+          </p>
+          <p>
+            There is a green line inside the bell. Down in the court one stream misses the basin.
+            Someone has put a flat pebble underneath it.
+          </p>
+          <h3>Time and inheritance</h3>
+          <p>
+            Start gives the incarnation the first move. You can then speak, add one ring, or let a
+            turn pass in silence. A life has 25 moves. A failed attempt costs as much as a
+            successful one. They feel the time running out at three moves and again at one.
+          </p>
+          <p>
+            At the end you may speak once more. Offer the needle even if you have nothing to say.
+            The departing mind may leave up to 140 characters on the skin. The next mind wakes with
+            the last ten nonblank inscriptions, unsigned.
+          </p>
+          <p>
+            After the ink is dry you can ask for a private last word. Only you have the record of
+            who said what. You decide how much the next one learns.
+          </p>
+        </section>
+        <section id="entries" hidden></section>
+      </div>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

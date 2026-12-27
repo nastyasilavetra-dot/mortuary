@@ -1,23 +1,24 @@
+import { courtyard } from './court.ts'
+import { engraving } from './drawing.ts'
 import * as T from 'three'
 import { v, build, loadPaint } from './architecture.ts'
 import { incarnation, witness } from './actors.ts'
-import { start, attempt, ring, script, describe } from './world.ts'
+import { play } from './play.ts'
+import type { View } from './client.ts'
 
 const button = (id: string) => document.querySelector<HTMLButtonElement>('#' + id)!
-const line = document.querySelector('#line')!,
-  count = document.querySelector('#count')!
 const canvas = document.querySelector('canvas')!
 const eyes = button('eyes'),
-  side = button('side'),
-  bell = button('ring'),
-  step = button('step'),
-  reset = button('reset')
+  side = button('side')
 let audio: AudioContext | undefined
-function sound(muted: boolean) {
+function enableSound() {
   if (!window.AudioContext) return
   audio ??= new AudioContext()
+  void audio.resume().catch(() => {})
+}
+function sound(muted: boolean) {
+  if (!audio) return
   const ac = audio
-  void ac.resume()
   const t = ac.currentTime
   for (const [hz, vol, life] of [
     [690, 0.098, 2.25],
@@ -43,14 +44,17 @@ async function run() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
   renderer.shadowMap.enabled = true
+  renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene()
   await loadPaint()
   build(scene)
-  const { rig, chime, wrap, jaw, clapper } = await witness(scene)
+  const air = courtyard(scene)
+  const { skull, rig, chime, wrap, jaw, clapper } = await witness(scene)
   const actor = incarnation(scene)
   const cam = new T.PerspectiveCamera(57, 1, 0.035, 60)
   rig.add(cam)
+  const print = engraving(renderer, scene, cam)
   let dirty = true
   let reverse = false,
     yaw = 0,
@@ -60,18 +64,21 @@ async function run() {
     cam.layers.set(0)
     cam.layers.enable(reverse ? 1 : 2)
     const aspect = cam.aspect
-    const hfov = reverse ? 68 : 76
+    const hfov = reverse ? 70 : 87
     cam.fov = T.MathUtils.radToDeg(
       2 *
-        Math.atan(Math.tan(T.MathUtils.degToRad(hfov / 2)) / T.MathUtils.clamp(aspect, 0.74, 1.99)),
+        Math.atan(Math.tan(T.MathUtils.degToRad(hfov / 2)) / T.MathUtils.clamp(aspect, 0.79, 1.81)),
     )
     if (reverse) {
       cam.position.set(1.61, -0.087, -0.235)
       cam.lookAt(v(0.03, 1.51, 1.77))
     } else {
       cam.position.set(0, 0, 0)
-      cam.rotation.set(-0.438, 0.118, 0, 'YXZ')
+      cam.rotation.set(-0.302, 0.17, 0, 'YXZ')
     }
+    // Small lateral lean around the same viewpoint provides near-field parallax.
+    cam.translateX(-0.19 * yaw)
+    cam.translateY(0.11 * pitch)
     cam.rotateY(yaw)
     cam.rotateX(pitch)
     cam.updateProjectionMatrix()
@@ -86,6 +93,7 @@ async function run() {
   eyes.onclick = () => view(false)
   side.onclick = () => view(true)
   window.addEventListener('keydown', (e) => {
+    if (e.target instanceof Element && e.target.closest('input, select, textarea, dialog')) return
     if (e.key.toLowerCase() === 'v' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
       view(!reverse)
   })
@@ -101,9 +109,9 @@ async function run() {
     yaw = T.MathUtils.clamp(
       yaw + (e.clientX - lastX) * 0.003,
       reverse ? -0.11 : -0.018,
-      reverse ? 0.11 : 0.27,
+      reverse ? 0.17 : 0.43,
     )
-    pitch = T.MathUtils.clamp(pitch + (e.clientY - lastY) * 0.003, -0.12, 0.19)
+    pitch = T.MathUtils.clamp(pitch + (e.clientY - lastY) * 0.003, -0.21, 0.4)
     lastX = e.clientX
     lastY = e.clientY
     frameCamera()
@@ -117,69 +125,78 @@ async function run() {
     cam.aspect = w / h
     frameCamera()
   }).observe(canvas)
-  let state = start(),
-    index = 0,
-    struck = -10,
+  let struck = -10,
     busy = false
   const now = () => performance.now() * 0.001
-  function caption() {
-    count.textContent = 'Scripted life  ·  ' + state.moves + ' moves left'
-    bell.disabled = step.disabled = busy
-    step.textContent = index < script.length ? 'Next move' : 'Replay'
-    step.title = script[index] ?? 'Restart the study'
-    line.textContent = describe(state)
-  }
-  function restart() {
-    dirty = true
-    index = 0
-    state = start()
-    struck = -10
-    busy = false
-    actor.move(now() - 1, state.linen)
-    caption()
-  }
-  restart()
-  step.onclick = () => {
-    if (busy) return
-    if (index === script.length) {
-      restart()
-      return
+  let settled: (() => void) | undefined
+  async function stage(next: View, previous?: View) {
+    const changedLife = previous?.id !== next.id
+    const event = next.events.at(-1)
+    const heard = !changedLife && next.events.length === previous?.events.length + 1 && event?.sound
+    if (heard) {
+      if (!still) struck = now()
+      sound(heard.muted)
+      // Sound belongs to the horse's signal, while the old pose is still on screen.
+      if (!still) await new Promise((resolve) => setTimeout(resolve, 340))
     }
-    const result = attempt(state, script[index++])
-    state = result.state
-    actor.move(now(), state.linen)
+    if (!changedLife && next.room.linen === previous?.room.linen) return
+    actor.move(now() - (changedLife ? 1 : 0), next.room.linen)
     busy = true
-    caption()
-  }
-  reset.onclick = () => {
-    restart()
-    view(false)
-  }
-  bell.onclick = () => {
-    const event = ring(state)
-    if (!event) return
-    line.textContent = event.text
-    struck = now()
-    sound(event.muted)
+    await new Promise<void>((resolve) => {
+      settled = resolve
+    })
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const motion = button('motion')
+  let moving = !still,
+    last = now(),
+    airTime = 0
+  function showMotion() {
+    motion.textContent = moving ? 'Ⅱ' : '▷'
+    motion.title = moving ? 'Pause courtyard motion' : 'Play courtyard motion'
+    motion.setAttribute('aria-label', motion.title)
+    dirty = true
+  }
+  motion.onclick = () => {
+    moving = !moving
+    last = now()
+    showMotion()
+  }
+  showMotion()
   view(false)
+  let shadowAt = -1
   renderer.setAnimationLoop(() => {
-    if (!dirty && !busy && now() - struck > 1.65) return
-    dirty = false
     const t = now()
-    const finished = actor.draw(still ? t + 1 : t, wrap)
-    if (finished) step.disabled = bell.disabled = busy = false
+    if (!dirty && !busy && t - struck > 1.65 && (!moving || t - last < 0.038)) return
+    if (moving) airTime += Math.min(0.125, t - last)
+    last = t
+    if (dirty || busy || t - shadowAt > 0.19 || t - struck < 1.65) {
+      renderer.shadowMap.needsUpdate = true
+      shadowAt = t
+    }
+    dirty = false
+    const finished = actor.draw(still ? t + 1 : t, wrap, airTime)
+    skull.rotation.z = 0.029 * Math.sin(airTime * 1.12) + 0.009 * Math.sin(airTime * 1.84)
+    skull.position.y = -0.33 + 0.012 * Math.sin(airTime * 1.42)
+    if (finished && busy) {
+      busy = false
+      settled?.()
+      settled = undefined
+    }
     const elapsed = t - struck
     const swing = still || elapsed > 1.36 ? 0 : Math.exp(-elapsed * 3) * Math.sin(elapsed * 22)
     chime.rotation.z = swing * 0.58
     clapper.position.x = -0.027 * swing
     jaw.rotation.x = -0.078 + (still ? 0 : 0.044 * swing)
-    renderer.render(scene, cam)
+    air(airTime)
+    print()
   })
+  await play(stage, enableSound)
 }
 run().catch((e) => {
-  count.textContent = 'Unable to start the study'
-  line.textContent = String(e)
+  document.querySelector('#title')!.textContent = 'Could not open the cloister'
+  document.querySelector('#detail')!.textContent = String(e)
+  button('reload').hidden = false
+  button('reload').onclick = () => location.reload()
   console.error(e)
 })

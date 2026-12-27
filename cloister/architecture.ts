@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import limestone from './paint/limestone.webp'
 import ivory from './paint/ivory.webp'
 import flax from './paint/flax.webp'
@@ -190,13 +189,14 @@ export function turn(
   )
 }
 // Batch the static stones by material. Only moving pieces need their own draw calls.
-function batch(scene: T.Scene, group: T.Group, shadow: boolean) {
+export function batch(scene: T.Scene, group: T.Group, shadow: boolean) {
   const byMaterial = new Map<T.Material, T.BufferGeometry[]>()
   group.updateMatrixWorld(true)
   group.traverse((o) => {
     if (!(o instanceof T.Mesh)) return
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()
     g.applyMatrix4(o.matrixWorld)
+    g.deleteAttribute('uv')
     if (!byMaterial.has(o.material)) byMaterial.set(o.material, [])
     byMaterial.get(o.material)!.push(g)
   })
@@ -210,154 +210,347 @@ function batch(scene: T.Scene, group: T.Group, shadow: boolean) {
   })
 }
 export function build(scene: T.Scene) {
-  const stone = new T.Group()
-  const lime = '#c6c4bc',
-    ash = '#a5a5a0',
-    edge = '#ded9cd',
-    slate = '#505764',
-    dark = '#272c35'
-  let seed = 148
+  const stone = new T.Group(),
+    ivory = '#f5f1e4',
+    ash = '#c4c6bf',
+    slate = '#778282'
+  let seed = 574
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  const block = (
-    c: string,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    r = 0.012,
-  ) => mesh(stone, new RoundedBoxGeometry(w, h, d, 1, r), c, x, y, z)
-  box(stone, dark, 0, -0.14, 1, 14, 0.2, 14)
-  for (let j = -3; j < 6; j++)
-    for (let i = -4; i <= 4; i++)
-      block(
-        [slate, '#464c54', '#56585b'][Math.floor(rand() * 3)],
-        i * 1.55 + (j % 2) * 0.51,
-        -0.051,
-        j * 1.13,
-        1.546,
-        0.1,
-        1.126,
-        0.006,
-      )
-  // Recessed masonry. The tall slit is the only daylight opening.
-  function wall(x: number, z: number, w: number, yaw: number, shade: string) {
-    const g = new T.Group()
-    g.position.set(x, 0, z)
-    g.rotation.y = yaw
-    stone.add(g)
-    box(g, shade, 0, 7, -0.18, w, 14.6, 0.35)
-    for (let j = 0; j < 19; j++) {
-      const n = Math.ceil(w / 2.25)
-      let start = -w / 2
-      for (let i = 0; i < n; i++) {
-        const end = i === n - 1 ? w / 2 : -w / 2 + (w / n) * (i + 0.76 + 0.48 * rand())
-        box(
-          g,
-          shade,
-          (start + end) / 2,
-          0.36 + j * 0.72,
-          0,
-          end - start - 0.009,
-          0.712,
-          0.073 + rand() * 0.024,
-        )
-        start = end
+  // A drawing contains marks for things the mason has not built.
+  const points: number[] = [],
+    tint: number[] = []
+  function pen(a: T.Vector3, b: T.Vector3, ink = 0.28) {
+    points.push(...a.toArray(), ...b.toArray())
+    for (const c of [ink, ink + 0.08 * rand()]) tint.push(c * 0.94, c, c * 0.97)
+  }
+  function stroke(path: T.Vector3[], ink = 0.16) {
+    for (let i = 1; i < path.length; i++) pen(path[i - 1], path[i], ink)
+  }
+  // The quill doubles back and catches in a few places. These extra marks
+  // occupy real depth and taper independently along each length of masonry.
+  let scratch = 186
+  const dip = () => (scratch = Math.imul(scratch, 16807) >>> 0) / 4294967296
+  function quill(path: T.Vector3[], width: number) {
+    const edge = new T.CatmullRomCurve3(path)
+    const phase = 6.28 * dip(),
+      start = 0.03 + 0.52 * dip(),
+      length = 0.19 + 0.25 * dip()
+    const g = new T.TubeGeometry(edge, 48, 1, 4)
+    const pos = g.attributes.position
+    for (let i = 0; i <= 48; i++) {
+      const t = i / 48
+      const p = edge.getPointAt(t)
+      const pressure = Math.max(0, 1 - (Math.abs(t - start - length * 0.5) * 2) / length)
+      const w =
+        width *
+        (0.047 + 0.13 * Math.sin(phase + 11 * t) ** 8 + pressure ** 0.64) *
+        (0.65 + 0.5 * dip())
+      const drift = 0.011 * Math.sin(t * 7 + phase) + 0.007 * Math.cos(t * 21 + phase)
+      for (let k = 0; k < 5; k++) {
+        const j = i * 5 + k
+        const pt = v()
+          .fromBufferAttribute(pos, j)
+          .lerp(p, 1 - w)
+        pos.setXYZ(j, pt.x + drift, pt.y + 0.007 * Math.sin(phase + t * 15), pt.z - drift * 0.62)
       }
     }
-    for (const [h, d, y] of [
-      [0.37, 0.32, 0.185],
-      [0.054, 0.39, 0.39],
-      [0.038, 0.34, 0.441],
-      [0.018, 0.2, 1.44],
-    ])
-      box(g, shade, 0, y, 0.015, w, h, d)
+    mesh(stone, g, '#394449')
   }
-  wall(1.46, -2.85, 7.88, 0, '#929391')
-  wall(-4.58, -2.85, 1.84, 0, ash)
-  wall(0, 5.15, 11, Math.PI, '#858889')
-  wall(-5.35, 1.15, 8, Math.PI / 2, slate)
-  wall(5.35, 1.15, 8, -Math.PI / 2, ash)
-  block(ash, -3.07, 0.235, -2.88, 1.18, 0.47, 0.39)
-  block(edge, -3.07, 0.5, -2.82, 1.22, 0.08, 0.6)
-  // Clustered shafts run out of the frame. Deep mouldings gather at their feet.
-  function pier(x: number, z: number) {
-    for (const [size, h, y] of [
-      [0.84, 0.19, 0.095],
-      [0.77, 0.055, 0.22],
-      [0.69, 0.52, 0.5],
-      [0.72, 0.045, 0.78],
-      [0.64, 0.082, 0.84],
-    ])
-      block(ash, x, y, z, size, h, size)
-    for (const [dx, dz, r] of [
-      [0, 0, 0.295],
-      [0.24, 0, 0.095],
-      [-0.24, 0, 0.095],
-      [0, 0.24, 0.095],
-      [0, -0.24, 0.095],
-    ]) {
+  function curve(path: T.Vector3[], r: number, col = ash) {
+    mesh(stone, new T.TubeGeometry(new T.CatmullRomCurve3(path), 20, r, 6, false), col)
+  }
+  function hoop(x: number, y: number, z: number, r: number, a: number, b: number, d = 0.15) {
+    stroke(
+      Array.from({ length: 73 }, (_, j) =>
+        v(x + r * Math.cos(a + ((b - a) * j) / 72), y, z + r * Math.sin(a + ((b - a) * j) / 72)),
+      ),
+      d,
+    )
+  }
+  function pier(x: number, z: number, floor: number, h: number, r: number, full: boolean) {
+    const top = floor + h
+    if (full) {
       turn(
         stone,
-        lime,
+        ash,
         x,
-        0,
+        floor,
         z,
         [
-          [r * 1.1, 0.86],
-          [r * 1.12, 0.901],
-          [r, 0.94],
-          [r, 0.98],
-          [r * 1.04, 1],
-          [r * 1.04, 1.02],
-          [r, 1.035],
-          [r, 14],
+          [1.55 * r, -13],
+          [1.55 * r, 0.06],
+          [1.35 * r, 0.11],
+          [r, 0.24],
+          [r, h - 0.26],
+          [r * 1.45, h - 0.12],
+          [r * 1.55, h - 0.08],
+          [r * 1.55, h],
         ],
-        16,
+        12,
+      )
+      for (const angle of [0.5, 2.4, 4.85, 5.86]) {
+        const x1 = x + r * 1.12 * Math.cos(angle),
+          z1 = z + r * 1.12 * Math.sin(angle)
+        quill([v(x1, -0.31, z1), v(x1, top * 0.48, z1), v(x1, top + 0.07, z1)], 0.023)
+      }
+      for (let j = 0; j < 6; j++) {
+        const a = (j * Math.PI) / 3,
+          dx = r * Math.cos(a),
+          dz = r * Math.sin(a)
+        const p = v(x + dx, floor + 0.12, z + dz)
+        rod(stone, ivory, p, v(x + dx, top - 0.12, z + dz), 0.19 * r, 0.17 * r, 6)
+      }
+    }
+    for (let j = 0; j < 12; j++) {
+      const a = (j * Math.PI) / 6,
+        dx = r * 1.01 * Math.cos(a),
+        dz = r * 1.01 * Math.sin(a)
+      pen(
+        v(x + dx, floor - rand() * 8, z + dz),
+        v(x + dx, top + (j % 4 === 0 ? rand() * 3 : 0), z + dz),
+        j % 3 ? 0.21 : 0.44,
       )
     }
+    for (let k = 0; k < 3; k++) {
+      const height = top - 0.11 * k
+      pen(
+        v(x - r * (2 + rand() * 3), height, z),
+        v(x + r * (2 + rand() * 3), height, z),
+        0.29 + 0.11 * k,
+      )
+    }
+    for (let i = 0; i < 4; i++) hoop(x, top - 0.047 * i, z, r * (1.56 - i * 0.135), 0, Math.PI * 2)
   }
-  for (const x of [-4.17, -2, 1.45, 4.45]) pier(x, -2.54)
-  for (const z of [-1.2, 1.65, 4.5]) pier(-3.95, z)
-  for (const x of [-2.52, 0.65, 3.82]) pier(x, 4.85)
-  // Narrow fillets cut the light along the shafts.
-  for (const x of [-4.17, -2, 1.45, 4.45]) {
-    for (const d of [-1, 1]) {
-      block(lime, x + 0.182 * d, 7.46, -2.31, 0.046, 13, 0.072)
-      block(ash, x + 0.142 * d, 7.46, -2.274, 0.029, 13, 0.031)
+  // Two circular arcs meet at each apex. Keep some crowns as unfilled studies.
+  function arcade(
+    x: number,
+    z: number,
+    yaw: number,
+    n: number,
+    w: number,
+    floor: number,
+    h: number,
+    solid: number,
+  ) {
+    const point = (u: number, y: number, offset = 0) =>
+      v(
+        x + u * Math.cos(yaw) - offset * Math.sin(yaw),
+        floor + y,
+        z + u * Math.sin(yaw) + offset * Math.cos(yaw),
+      )
+    for (let i = 0; i <= n; i++) {
+      const p = point(i * w, 0)
+      pier(p.x, p.z, floor, h, w * 0.044, i <= solid)
+      if (i === n) break
+      for (const sign of [-1, 1]) {
+        const half = (radius: number, offset: number, angle = Math.PI / 3) =>
+          Array.from({ length: 20 }, (_, j) => {
+            const t = (j / 19) * angle
+            return point(
+              (i + 0.5) * w + sign * (Math.cos(t) * radius - 0.5 * w),
+              h + Math.sin(t) * radius,
+              offset,
+            )
+          })
+        if (i < solid) {
+          quill(half(w * 1.047, 0.037), 0.024)
+          quill(half(w * 0.954, 0.076), 0.019)
+          curve(half(w, 0), w * 0.044, ash)
+          curve(half(0.972 * w, 0.075, Math.acos(0.5 / 0.972)), w * 0.013, ivory)
+        }
+        for (const dr of [-0.055, -0.036, 0, 0.046, 0.062])
+          stroke(
+            half(w * (1 + dr), 0.05, Math.acos(0.5 / (1 + dr)) + 0.047 * rand()),
+            dr === 0 ? 0.45 : 0.13,
+          )
+        for (let j = 0; j < 17; j++) {
+          const a = ((j / 16) * Math.PI) / 3
+          const tick = (s: number) =>
+            point((i + 0.5) * w + sign * (Math.cos(a) * s - 0.5 * w), h + Math.sin(a) * s, 0.09)
+          pen(tick(w * 0.95), tick(w * (1.05 + 0.06 * rand())), 0.29)
+        }
+      }
+      if (i === solid || i === solid - 1) {
+        const centre = point((i + 0.5) * w, h + 0.863 * w)
+        for (let j = 0; j < 3; j++) {
+          const s = (j + 1) * 0.015
+          pen(centre.clone().add(v(-0.67, s, 0)), centre.clone().add(v(0.95, s, 0)), 0.34)
+        }
+        for (const side of [-1, 1]) {
+          const foot = point((i + 0.5 + side * 0.5) * w, h)
+          pen(foot.clone().lerp(centre, 0.83), foot.clone().lerp(centre, 1.23), 0.36)
+        }
+      }
+      pen(point(i * w - 0.28, h), point((i + 1) * w + 0.31, h), 0.52)
+      if (i % 2 === 0) pen(point((i + 0.5) * w, -1), point((i + 0.5) * w, h + w * 1.46), 0.54)
     }
   }
-  for (let j = 0; j < 2; j++)
-    block(ash, 0, 0.073 + j * 0.148, -2.34 - j * 0.24, 10.8, 0.145, 1.51 - j * 0.64)
-  // A single cut slab, with a thumb-worn bevel and a narrow rebate.
-  for (const x of [-0.94, 0.94]) {
-    block(ash, x, 0.31, 0.57, 0.267, 0.62, 0.51)
-    block(ash, x, 0.065, 0.57, 0.39, 0.13, 0.63)
-    block(lime, x, 0.56, 0.57, 0.41, 0.093, 0.605)
+  arcade(-5.4, -2.03, -1.16, 6, 3.75, -3.2, 4.26, 3)
+  arcade(-17, -13, -0.16, 10, 3.65, -6, 6.5, 1)
+  arcade(-4.2, 9.84, -1.72, 5, 4.86, -2.8, 4.4, 1)
+  arcade(-11, 14.84, -1.24, 8, 3.4, -4, 4.65, 2)
+
+  // A flight of radial steps opens over the lower walk.
+  for (let j = 0; j < 34; j++) {
+    const a = -j * 0.067 - 0.12,
+      b = a - 0.068,
+      y = 0.128 * j
+    const polar = (r: number, t: number, dy = 0) =>
+      v(-3.46 + r * Math.cos(t), y + dy, 0.26 + r * Math.sin(t))
+    const coords: number[] = []
+    const tri = (a: T.Vector3, b: T.Vector3, c: T.Vector3) =>
+      coords.push(...a.toArray(), ...b.toArray(), ...c.toArray())
+    const quad = (a: T.Vector3, b: T.Vector3, c: T.Vector3, d: T.Vector3) => {
+      tri(a, b, c)
+      tri(a, c, d)
+    }
+    const r = 4.38,
+      R = 6.41
+    quad(polar(r, a), polar(R, a), polar(R, b), polar(r, b))
+    quad(polar(r, a), polar(R, a), polar(R, a, -0.165), polar(r, a, -0.165))
+    quad(polar(r, a), polar(r, b), polar(r, b, -0.27), polar(r, a, -0.398))
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
+    g.computeVertexNormals()
+    if (j < 10) mesh(stone, g, ivory)
+    else if (j < 16) {
+      const line = mesh(scene, g, ivory)
+      line.material = ink(ivory, 'stone').clone()
+      line.material.transparent = true
+      line.material.opacity = (16 - j) / 7
+      line.material.depthWrite = false
+      line.material.side = T.DoubleSide
+      line.renderOrder = 17 - j
+    }
+    pen(polar(r - 0.12, a, 0.002), polar(R + rand() * 0.25, a, 0.002), 0.19)
+    pen(polar(r, a), polar(r, a, -0.38), 0.09)
+    pen(polar(r, a), polar(r, b), 0.11)
+    if (j % 5 === 0) pen(polar(r - 0.9, a), polar(R + 1, a), 0.39)
+    if (j === 8 || j === 16) hoop(-3.46, y, 0.26, r, a - 0.96, a + 0.11, 0.26)
+    if (j > 9) {
+      pen(polar(r, b), polar(R + 0.15, b), 0.2)
+      pen(polar(r, a, -0.15), polar(R, a, -0.15), 0.39)
+      pen(polar(R, a, -0.15), polar(R, a, 0.1), 0.28)
+      for (let k = 0; k < 11; k++) {
+        const radius = r + rand() * 0.57
+        pen(polar(radius, a), polar(radius - 0.07, a, -0.13), 0.23)
+      }
+    }
   }
-  block(ash, 0, 0.606, 0.57, 2.64, 0.1, 0.66)
-  block(dark, 0, 0.663, 0.57, 2.7, 0.017, 0.708, 0.002)
-  block(edge, 0, 0.711, 0.57, 2.77, 0.09, 0.785, 0.015)
-  for (let i = 0; i < 23; i++) {
-    const x = -0.86 + i * 0.014 + rand() * 0.012
-    if (i === 6 || i === 11 || i === 18) continue
-    const len = 0.028 + rand() * 0.106
-    rod(stone, '#756b62', v(x, 0.756, 0.916), v(x + 0.015, 0.756, 0.916 - len), 0.0019, 0.0004, 4)
+  // Floor tapers out into untouched paper.
+  // Two shallow steps tie the old round landing into the lower court.
+  turn(
+    stone,
+    ash,
+    0,
+    0,
+    2.48,
+    [
+      [3.38, -0.36],
+      [3.38, -0.204],
+      [3.36, -0.183],
+      [3.1, -0.183],
+      [3.1, -0.018],
+      [3.08, -0.012],
+    ],
+    96,
+  )
+  const landing = mesh(stone, new T.CircleGeometry(3.1, 96), ivory, 0, -0.012, 2.48)
+  landing.rotation.x = -Math.PI / 2
+  for (let i = 0; i < 13; i++) {
+    const a = 0.8 * rand() + 3.25
+    hoop(0, -0.009, 2.48, 2.85 + 0.46 * rand(), a, a + rand() * 1.54, 0.18 + 0.45 * rand())
+  }
+  for (let j = 0; j < 3; j++) {
+    hoop(0, -0.009, 2.48, 2.92 + 0.074 * j, 2.47 - rand(), 3.9, 0.25)
+  }
+  for (let i = 0; i < 28; i++) {
+    const a = i * 0.23
+    pen(
+      v(2.79 * Math.cos(a), -0.009, 2.48 + 2.79 * Math.sin(a)),
+      v(3.56 * Math.cos(a), -0.009, 2.48 + 3.56 * Math.sin(a)),
+      0.27,
+    )
+  }
+  // A single limestone table, with a radiused end and an undercut lip.
+  const deck = turn(
+    stone,
+    ivory,
+    0,
+    0,
+    0.57,
+    [
+      [0.42, -0.05],
+      [0.41, 0.15],
+      [0.29, 0.49],
+      [0.37, 0.55],
+      [0.71, 0.68],
+      [0.98, 0.707],
+      [1, 0.752],
+      [0.99, 0.756],
+      [0, 0.756],
+    ],
+    100,
+  )
+  const pos = deck.geometry.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      z = pos.getZ(i)
+    const k = Math.hypot(x, z) / Math.max(0.00001, Math.pow(x ** 4 + z ** 4, 0.25))
+    pos.setXYZ(i, 1.4 * x * k, pos.getY(i), 0.372 * z * k)
+  }
+  deck.geometry.computeVertexNormals()
+  const deckPt = (a: number, y: number, s = 1) => {
+    const r = s / Math.pow(Math.cos(a) ** 4 + Math.sin(a) ** 4, 0.25)
+    return v(1.4 * r * Math.cos(a), y, 0.57 + 0.372 * r * Math.sin(a))
+  }
+  for (const y of [0.706, 0.716, 0.756]) {
+    stroke(
+      Array.from({ length: 120 }, (_, i) => deckPt(i * 0.053, y, 1.002)),
+      0.053,
+    )
+  }
+  for (let j = 0; j < 110; j++) {
+    const a = rand() * Math.PI
+    pen(deckPt(a, 0.7, 0.98), deckPt(a + 0.027, 0.76, 1.002), 0.19)
+  }
+  for (let j = 0; j < 6; j++) {
+    const a = rand() * 0.16
+    pen(
+      v(-1.6 + rand() * 0.4, 0.758, 0.845 + a),
+      v(-0.9 + rand() * 0.81, 0.758, 0.845 + a - 0.013),
+      0.3,
+    )
+  }
+  for (let j = 0; j < 15; j++) {
+    const x = -0.82 + 0.024 * j + rand() * 0.014
+    pen(v(x, 0.758, 0.84), v(x + 0.035, 0.758, 0.814 - 0.107 * rand()), 0.046)
   }
   batch(scene, stone, true)
-  scene.background = new T.Color('#fffef1')
-  scene.fog = new T.FogExp2('#c3c7cd', 0.038)
-  const sun = new T.DirectionalLight(0xfff2d6, 5.35)
-  sun.position.set(-5.45, 6.3, -6)
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  g.setAttribute('color', new T.Float32BufferAttribute(tint, 3))
+  scene.add(
+    new T.LineSegments(
+      g,
+      new T.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.79,
+        depthWrite: false,
+      }),
+    ),
+  )
+  scene.background = new T.Color('#fffcf0')
+  scene.fog = new T.FogExp2('#f1efe4', 0.055)
+  const sun = new T.DirectionalLight(0xfff5e3, 2.14)
+  sun.position.set(-4, 6, -3)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -5, right: 5, bottom: -5, top: 5, near: 0.1, far: 21 })
-  sun.shadow.normalBias = 0.004
-  sun.shadow.bias = -0.00005
-  const skylight = new T.DirectionalLight(0xdbe5ff, 1.86)
-  skylight.position.set(-4, 4, -2)
-  const bounce = new T.DirectionalLight(0xffe6c8, 0.63)
-  bounce.position.set(3, 2, 3)
-  scene.add(sun, skylight, bounce, new T.HemisphereLight(0xe0edff, 0x827e89, 0.84))
+  sun.shadow.mapSize.set(1024, 1024)
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, bottom: -4, top: 4, near: 0.1, far: 18 })
+  sun.shadow.normalBias = 0.006
+  sun.shadow.bias = -0.0001
+  const bounce = new T.DirectionalLight(0xfff4df, 0.85)
+  bounce.position.set(4, 3, 4)
+  scene.add(sun, bounce, new T.HemisphereLight(0xe4f1ff, 0x978b83, 0.94))
 }

@@ -16,7 +16,7 @@ Give lives enough physical and social possibilities for this to happen. Let the 
 | --- | --- |
 | Waking | A fresh context in the same body. Ordinary knowledge and language, no personal history. Be honest about the game in the framing. Give the character the scene, its body, the readable ink and the horse's observable behaviour. |
 | Choosing a mind | Prefer one named model for a whole life. A random model chosen once and drift between turns remain useful variants. Drift shares that life's history. A change of life clears it. |
-| A turn | The human can speak or withhold speech. The life can speak and attempt one action. Keep the prototype budget of 25 moves with warnings at three and one left. Confusion, hesitation, speech alone and rejected actions cost time. |
+| A turn | Start gives the incarnation the first move with no signal. The human may then speak, ring, combine the two or withhold both. The life can speak and attempt one action. Keep the prototype budget of 25 moves with warnings at three and one left. Confusion, hesitation, speech alone and rejected actions cost time. |
 | Ending | Exhaustion ends the life. For the slice, also offer a reachable way out that ends this incarnation. Give departure a moment of its own. The old sequence of comic deaths is expendable. |
 | Inscription | The witness may offer last words. The dying instance may leave up to 140 characters, unsigned, or nothing. Preserve even the warnings about how to play. |
 | Curtain call | After saving the inscription, disclose the frame and actual model history to the departing instance. Its optional final comment belongs to the human archive. It has no effect on the skin. |
@@ -41,6 +41,8 @@ A longer possibility is that an incarnation infers something about its own natur
 **The incarnation.** Neither participant gets a definitive uninterrupted survey of the whole body. Show a forearm drawn close, an old shoulder seam, hands doing something, or a partial reflection. A line of writing on a surface the hand cannot reach raises a perfectly adequate question on its own. Avoid an omniscient inventory portrait that settles the anatomy.
 
 **The witness.** The human inhabits the suspended skull of a funeral horse. It can be kind, indifferent, mischievous or cruel without choosing a moral alignment. Begin with speech, silence and an intentional bell signal. Try looking towards something, drawing closer, or turning away if the scene can convey them. The horse can influence attention. It cannot walk the protagonist through a door or take an object for it.
+
+The human can open Records before Start. As in the first demo, the horse has a full private brief about the place, burial custom, body, geography, rules and practical details. The other sections show each attempted action and outcome including failures, current unsigned ink and completed lives with private farewells. The eventual question of revealing the brief gradually is open.
 
 The human may know things the incarnation doesn't. Keep the witness brief and archive separate from the scene delivered to the model. Let the human decide whether to divulge, distort or suppress that information.
 

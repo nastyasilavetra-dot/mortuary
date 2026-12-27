@@ -4,7 +4,9 @@
 
 ## Daylight in the Mortuary
 
-Begin in daylight. Leave the first chamber severe and sparsely furnished. A single narrow opening casts light across the slab. Put the detail in individual objects and surfaces, including the worn edge of the stone and stitches along the red linen. Keep the garden outside this study.
+The [playable fourth study](../cloister/README.md) opens the arcade to daylight. Keep the negative space between strokes. Vary pressure on the near piers and let the steps fade into the paper. The lower walk, rushes and fountain ground the bench. One stream lands outside the rim on a pebble, a detail the incarnation can examine. The cloth moves in the breeze. Pause courtyard motion independently of turns.
+
+Keep the menus at the edge of the image. Use one serif family, two sizes and regular and bold weights. Keep the controls in one ink. Reserve red text for failures and the last three moves. The open book belongs to the horse. Preserve both views during inference, cloth motion and handover.
 
 Keep the slight gothic fantasy in proportions, materials and customs. The setting is a working funerary complex with paths, gardens, animals and people who know their trades. Avoid the surreal administrative office, generic black leather fantasy costume, uniformly gloomy corridors and polished photographic concept art.
 
@@ -14,7 +16,7 @@ The references are a moodboard. Take the deep space of an architectural print, t
 
 Default to the horse's eyes. The incarnation is just outside the frame, with part of the robe and a working arm visible at the edge. Reverse over the incarnation's shoulder to see the horse. Keep the incarnation incomplete in both views. Switch freely, including during motion. There are no other camera positions, scripted cuts or object close-ups.
 
-The [second study](../cloister/README.md) keeps the horse in one place. Looking and switching views cost no moves and have no meaning to the incarnation. The eye view hides the skull and simplifies the suspension cord. The reverse shows the skull and the witness's signal. The shoulder can hide work on the bench. Check that the short observation and the cloth around the bell agree in both shots. Travel and deliberate signalling by turning remain open.
+The current room keeps the horse in one place. Looking and switching views cost no moves and have no meaning to the incarnation. The eye view hides the skull and simplifies the suspension cord. The reverse shows the skull and the witness's signal. The shoulder can hide work on the bench. Check that the short observation and the cloth around the bell agree in both shots. Travel and deliberate signalling by turning remain open.
 
 ## How the image is made
 

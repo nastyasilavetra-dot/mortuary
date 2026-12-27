@@ -6,11 +6,23 @@ A language model has 25 moves to live. Before it dies, it can leave 140 unsigned
 
 [Game design](docs/DESIGN.md) · [Simulation and model interface](docs/ENGINE.md) · [Art and sound](docs/ART.md) · [Prototype playtest findings](docs/LIVES.md)
 
-[Run the new Western Cloister study](cloister/README.md) to test the two horse views and a single interaction. It uses a scripted life.
+## Play the Western Cloister
 
-## What runs today
+From the repository root with Node 24, build the scene and start the local game.
 
-This checkout contains the earlier browser prototype. It has eight rooms, a human skull, a gate, a scripted test incarnation and an optional live model connection. The new funerary setting, horse witness and daylight scenes are planned work. The [August handover](docs/STATE.md) documents the earlier build.
+```sh
+npm ci --prefix cloister
+npm run build --prefix cloister
+node life/server.mjs
+```
+
+Open [the cloister](http://127.0.0.1:8421/) in a WebGL 2 browser. **Records** opens the horse's private book. **Start** gives the incarnation the first move. The scripted Husk needs no account. See [model setup](life/README.md) to add named text models to the same menu. The server also keeps a [text console](http://127.0.0.1:8421/console) for debugging.
+
+[Room controls and tests](cloister/README.md) · For a portable offline game, open `cloister/dist/game.html` directly. This copy has its own browser journal. It plays the Husk offline or connects directly to a named free model with **Incarnation → OpenRouter…** and your own key for this tab.
+
+## Earlier prototype
+
+The original browser game has eight rooms, a human skull, a gate, a scripted test incarnation and an optional live model connection. The [August handover](docs/STATE.md) documents the earlier build.
 
 Speak as the skull or choose silence. The incarnation decides what to do, and even a failed attempt costs a move. At the end it can leave a tattoo and a separate private last word. A lineage lives in the current browser's local storage and can be exported as JSON.
 
