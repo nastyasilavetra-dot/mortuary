@@ -20,7 +20,9 @@ export async function husk(req: Request): Promise<Answer> {
     'SAY: Try it now.\nDO: wrap linen around bell',
     heard.endsWith('A dull tap inside the cloth.')
       ? 'SAY: I felt that in my fingers.\nDO: listen'
-      : 'DO: examine bell',
+      : heard.includes('horse says')
+        ? 'DO: examine bell'
+        : 'DO: ring bell',
     'DO: unwrap bell',
     'DO: go up the stairs',
   ]

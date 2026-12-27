@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -21,6 +21,10 @@ export function backend({ database, models, ask }) {
       throw new Invalid('Journal changed in another process. Restart this server.')
   })
   const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
+  const file = new URL('../cloister/dist/game.html', import.meta.url)
+  const room = existsSync(file)
+    ? readFileSync(file, 'utf8').replace('<html lang="en"', '<html lang="en" data-server')
+    : html
   const server = createServer(async (req, res) => {
     const host = '127.0.0.1:' + req.socket.localPort
     function send(status, body, type = 'application/json') {
@@ -38,7 +42,8 @@ export function backend({ database, models, ask }) {
     )
       return send(403, { error: 'Local requests only' })
     if (req.method === 'GET') {
-      if (req.url === '/') return send(200, html, 'text/html')
+      if (req.url === '/') return send(200, room, 'text/html')
+      if (req.url === '/console') return send(200, html, 'text/html')
       if (req.url === '/api/state') return send(200, game.read())
       if (req.url === '/api/archive') return send(200, game.archive())
     }

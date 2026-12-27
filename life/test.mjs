@@ -238,3 +238,34 @@ test('a horse can lie about the sound, without actually ringing', async () => {
   assert.equal(s.events.at(-1).sound, null)
   assert.equal(s.events.at(-1).intent, 'examine')
 })
+
+test('Start is silent even with injected horse input and the witness sees refused attempts', async () => {
+  const calls = []
+  const game = make(async (request) => {
+    calls.push(request)
+    return husk(request)
+  })
+  const first = await play(game, 'wake', {
+    model: 'Husk',
+    words: 'A secret from the witness',
+    bell: true,
+  })
+  assert.match(calls[0].message, /You wake\.\nWestern Cloister/)
+  assert.doesNotMatch(
+    calls[0].message,
+    /A secret|horse says|bright note|funeral horse|irritating whistle/,
+  )
+  assert.deepEqual(first.events[0].signal, { words: '', bell: false })
+  await play(game)
+  await play(game)
+  const fourth = await play(game)
+  const event = fourth.events.at(-1)
+  assert.equal(event.attempted, 'ring bell')
+  assert.equal(event.code, 'refused')
+  assert.equal(event.sound, null)
+  assert.deepEqual(fourth.room, { moves: 21, linen: 'bell' })
+  await play(game)
+  await play(game)
+  await play(game, 'needle')
+  assert.deepEqual(game.archive().lives[0].events[3], event)
+})

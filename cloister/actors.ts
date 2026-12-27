@@ -4,10 +4,10 @@ import horseUrl from './horse.glb?url'
 import { mesh, rod, turn, bulb, v, ink } from './architecture.ts'
 import type { Place } from './world.ts'
 
-const gold = '#ca934a',
+const gold = '#ceb580',
   bronze = '#593e28',
-  red = '#d52b1e',
-  blue = '#253558',
+  red = '#e32b1e',
+  blue = '#415458',
   bone = '#d3b699',
   dark = '#192834'
 function ring(p: T.Object3D, r: number, th: number, c: string, x: number, y: number, z: number) {
@@ -57,7 +57,7 @@ export async function witness(scene: T.Scene) {
   rig.add(skull)
   const jaw = skull.getObjectByName('Mandible')!
   const chime = new T.Group()
-  chime.position.set(-0.326, -0.324, -1.023)
+  chime.position.set(-0.37, -0.244, -1.023)
   rig.add(chime)
   const shoulder = v(0.04, -0.217, -0.375)
   rod(rig, bronze, shoulder, chime.position, 0.011).layers.set(1)
@@ -123,15 +123,15 @@ export async function witness(scene: T.Scene) {
     end.rotation.set(0.21 * d, 0.92, -0.29)
   }
   // In the eye view show the nearby suspension cord without occluding the lens with bone.
-  rod(rig, bronze, v(-0.61, 0.27, -0.51), chime.position, 0.006).layers.set(2)
-  return { rig, chime, wrap, jaw, clapper }
+  rod(rig, bronze, v(-0.97, 1.041, 0.2595), chime.position, 0.006).layers.set(2)
+  return { skull, rig, chime, wrap, jaw, clapper }
 }
 
 // A draped placeholder with just one exposed forearm. Hand poses share the cloth anchor.
 export function incarnation(scene: T.Scene) {
   const actor = new T.Group()
   scene.add(actor)
-  const fabric = '#17213b'
+  const fabric = '#344342'
   const body = new T.Group()
   actor.add(body)
   // Cut the drape in rings with irregular folds gathered at the neck.
@@ -241,17 +241,22 @@ export function incarnation(scene: T.Scene) {
   stitches.setAttribute('position', stitchPoints)
   const seam = new T.LineSegments(stitches, new T.LineBasicMaterial({ color: '#eba589' }))
   cloth.add(seam)
-  function fold(k: number) {
+  function fold(k: number, time: number) {
+    const gust = (0.5 + 0.5 * Math.sin(time * 1.19 + 0.52 * Math.sin(time * 0.85))) ** 3
     for (let i = 0; i < points.count; i++) {
       const u = textile.attributes.uv.getX(i),
         w = textile.attributes.uv.getY(i)
       const crease =
         Math.sin(22 * w + 2 * u) + 0.55 * Math.sin(42 * w - u) + 0.4 * Math.sin(8 * u + 6 * w)
+      const corner = (1 - u) ** 3 * (0.35 + 0.65 * w)
+      const flutter =
+        corner *
+        (0.024 + 0.018 * Math.sin(5.8 * time + 3 * w - 8 * u) + 0.005 * Math.cos(time * 10 + 6 * w))
       const fall = Math.abs(u - 0.72)
       points.setXYZ(
         i,
         (u - 0.5) * 0.57 - 0.13 * k,
-        0.01 + (0.005 + 0.012 * k) * crease - k * fall * fall * 0.42,
+        0.01 + gust * flutter + (0.005 + 0.012 * k) * crease - k * fall * fall * 0.42,
         (w - 0.5) * 0.19 * (1 - 0.59 * k) + 0.009 * Math.sin(7 * u),
       )
     }
@@ -272,7 +277,7 @@ export function incarnation(scene: T.Scene) {
     bench: v(0.29, 0.839, 0.625),
     hand: v(0.15, 1.166, 1.164),
     wrist: v(0.064, 1.215, 1.255),
-    bell: v(-0.154, 1.396, 1.284),
+    bell: v(-0.198, 1.476, 1.284),
   }
   const table = v(0.112, 0.757, 0.625)
   hand.position.copy(where.bench)
@@ -286,7 +291,7 @@ export function incarnation(scene: T.Scene) {
     dest = next
     since = t
   }
-  function draw(t: number, wrap: T.Group) {
+  function draw(t: number, wrap: T.Group, time: number) {
     const u = T.MathUtils.clamp((t - since) / 0.65, 0, 1)
     const k = u * u * (3 - 2 * u)
     hand.position.lerpVectors(origin, where[dest], k)
@@ -315,7 +320,7 @@ export function incarnation(scene: T.Scene) {
     }
     const grip = cloth.visible ? pickup : 0
     digits.forEach((digit, i) => (digit.rotation.z = grip * (1.17 - i * 0.09)))
-    fold(pickup)
+    fold(pickup, time)
     cloth.rotation.z = 0.36 * pickup
     cloth.scale.set(1 - 0.42 * pickup, 1, 1)
     return u >= 1

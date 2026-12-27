@@ -2,17 +2,17 @@
 
 [Development plan](PLAN.md) · [Game design](DESIGN.md) · [Art and sound](ART.md)
 
-## First running experiment · 27 December
+## Playable room · 27 December
 
-[Run the life console](../life/README.md) independently of the old prototype and the graphics study. The rest of this brief describes the earlier build and proposals for later work.
+[Run the cloister](../cloister/README.md) or use the [local API and text console](../life/README.md). The rest of this brief describes the earlier build and proposals for later work.
 
 - [Room and protocol](../life/room.ts) use the existing cloister resolver for linen and bell facts. The first life begins in the cloister. Walking up the stairs is terminal. The horse is never a body controller.
 - [Life engine](../life/engine.ts) builds the model request from a fresh projection each turn. Speech and one movement are separate. Plain SAY and DO lines are the only play protocol. Malformed input still consumes a turn. INK and LAST apply only after the ending.
 - [Model adapters](../life/minds.ts) implement the Husk and chat completions. [Local server](../life/server.mjs) owns provider access and SQLite. [Tests](../life/test.mjs) exercise both the simulation and the HTTP boundary. The optional portable build uses its own offline storage.
 - Unlike the original browser build, this experiment exposes exactly the latest ten non-empty inscriptions to a successor, keeps no physical traces, and never carries over an earlier conversation. Older exports remain separate. Save version cloister/1 uses prompt and protocol version 1.
-- The view exposes turn records to help design the menus. For a renderer, play the logged signal against the old bell first, then transition to the new linen location and show the public reply. Use life ID and event index to avoid replaying a bell on refresh. Camera changes and ambient time require no request.
+- The [room menus](../cloister/play.ts) submit witness input and show every public attempt, including rejections. The renderer plays a new bell signal before moving the linen. Reload restores a pose without replaying the strike. The private book resides in the client. Opening it, looking or changing camera does not generate a model request.
 
-Native tool calls, model drift, travelling to other rooms, recognition and connection to the renderer remain open. A live trial exposed a compound noun the original parser missed. Keep the horse skull case alongside future regression tests.
+Native tool calls, model drift, travelling to other rooms, and recognition remain open. A live trial exposed a compound noun the original parser missed. Keep the horse skull case alongside future regression tests.
 
 ## Source map
 

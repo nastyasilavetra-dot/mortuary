@@ -1,16 +1,16 @@
-# Mortuary · Life console
+# Mortuary · Local life engine
 
-An experiment in one room. The model controls the body. The horse can talk, ring once, combine the two or pass the turn in silence. The console is an instrument for deciding what a player needs to see. The two 3D cameras are on a separate track.
+An experiment in one room. The model controls the body. The horse can talk, ring once, combine the two or pass the turn in silence. The [playable cloister](../cloister/README.md) and text console use the same server and journal.
 
 ## First run
 
-Use Node 24 from the repository root. The backend needs no installation or account.
+Use Node 24 from the repository root. For the 3D game run `npm ci --prefix cloister` and `npm run build --prefix cloister` first. Without a build the server opens the text console.
 
 ```sh
 node life/server.mjs
 ```
 
-Open [the local console](http://127.0.0.1:8421). Wake the scripted Husk. It examines the fountain. Try silence, then another silence. Once it wraps the bell, check **Ring once** and press **Ring bell**. Advance to the stairs, offer the needle, then wake a successor. Compare with a playthrough in which the bell never sounds. The Husk branches on a few cues. It has no language understanding.
+Open [the room](http://127.0.0.1:8421/) or [the local console](http://127.0.0.1:8421/console). Wake the scripted Husk. It examines the fountain. Try silence, then another silence. Once it wraps the bell, check **Ring once** and press **Ring bell**. Advance to the stairs, offer the needle, then wake a successor. Compare with a playthrough in which the bell never sounds. The Husk branches on a few cues. It has no language understanding.
 
 To try a live text model, set OPENROUTER_API_KEY in the server environment. Supply one or more exact available IDs in MORTUARY_MODELS, separated by commas. To try a local server instead, use a full OpenAI-compatible chat completions URL and the alias it serves. For example, with a local model already running as mortuary on port 8080, run
 
@@ -46,6 +46,6 @@ node --test life/test.mjs cloister/test/world.mjs
 node test/smoke.mjs
 ```
 
-To build a standalone scripted copy, run npm ci in cloister/ first, then run `node life/pack.mjs /tmp/Mortuary-Engine.html` at the repository root. It uses browser storage where available and has no live provider path. Export before closing. An optional third argument accepts a private JSON recording containing a completed life and the next witness state as life and next. It embeds that data in the output file. Keep personal recordings out of Git.
+To build a standalone scripted text console, run npm ci in cloister/ first, then run `node life/pack.mjs /tmp/Mortuary-Engine.html` at the repository root. It uses browser storage where available and has no live provider path. Export before closing. An optional third argument accepts a private JSON recording containing a completed life and the next witness state as life and next. It embeds that data in the output file. Keep personal recordings out of Git.
 
 The next test is to compare the model's replies with the observer's decisions when the horse volunteers a false detail. Inspect whether the inscription attributes the claim to the horse. Keep the result in the play log, without giving the next model an automatic correction.
