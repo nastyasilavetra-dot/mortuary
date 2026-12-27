@@ -1,6 +1,6 @@
 # Mortuary · Development plan
 
-**26 December 2026 · Remake planning · First playable slice in seven days**
+**27 December 2026 · First engine experiment · First playable slice in seven days**
 
 A model wakes on a slab with someone else's advice written on its arms. It can spend its short life trying to leave, asking the horse questions, or investigating a noise under the floor. At the end it has 140 characters to tell the next occupant of the body whatever it thinks was worth knowing. The horse has been there for every life. A human plays the horse.
 
@@ -12,8 +12,10 @@ A model wakes on a slab with someone else's advice written on its arms. It can s
 | --- | --- |
 | Working prototype | [Baseline at 3a64d0b](https://github.com/nastyasilavetra-dot/mortuary/tree/3a64d0b2eb6e199f610fa226690df07baa766316). Eight rooms, an outside scene, a scripted Husk, live OpenRouter path, life cycle and local lineage. The old cast and setting are being retired. |
 | Western Cloister II · 26 December | [Second room study](../cloister/README.md) in [PR 2](https://github.com/nastyasilavetra-dot/mortuary/pull/2). Revised the same room with a bare interior, painted stone, bone and linen, and a reverse over the incarnation's shoulder. [First version](https://github.com/nastyasilavetra-dot/mortuary/tree/75e5678e5bec9115737b70efac9ae80cd5866a26/cloister) retained for comparison. |
-| Checks | Original smoke test, two simulation tests and TypeScript build passed. Compared the fourth observation with both rendered views on desktop and portrait sizes. The cloth covers the bell. The hand, sleeve and wrap are provisional. |
-| Next | Review how much of the reach the shoulder should conceal. Then replace the six scripted moves with a text-only incarnation using the same resolver. The muffled bell is a test interaction. Horse locomotion remains undecided. |
+| Visual studies III and IV · paused | The open arcade and the lower court were explored separately. Mortuary-Study-IV.html and Mortuary-Study-IV-source.zip are private working files outside Git. Preserve both camera positions. |
+| [Life console](../life/README.md) · 27 December | A standalone local Node backend and a text console share the cloister rules. Scripted or named text model, witness speech and bell, two endings, ten readable marks, optional farewell and SQLite recovery. No new graphics. |
+| Checks | Baseline smoke, two room tests and nine engine tests passed. Ran both consoles through a successor. A free text model completed a life and the first action of a fresh context through a connector using engine prompts. Tested the server's HTTP adapter with a local provider double. |
+| Next | Run the Node server directly with two different named models. Compare what the horse actually needs to see before acting. Then wire the resolved events to the paused scene. Start with a bell strike just before a change of cloth location. |
 | Later | Connect the life cycle, test a second life, and expand objects and architecture only as the interactions call for them. The earlier four-room list is a pool of possibilities. |
 
 Read the relevant brief before picking up a task.

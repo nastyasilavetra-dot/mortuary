@@ -6,7 +6,9 @@ A language model has 25 moves to live. Before it dies, it can leave 140 unsigned
 
 [Game design](docs/DESIGN.md) · [Simulation and model interface](docs/ENGINE.md) · [Art and sound](docs/ART.md) · [Prototype playtest findings](docs/LIVES.md)
 
-[Run the new Western Cloister study](cloister/README.md) to test the two horse views and a single interaction. It uses a scripted life.
+[Run the life console](life/README.md) with Node 24 using `node life/server.mjs`. Test two lives, pinned text models, intentional signals and private farewells without a renderer.
+
+[Run the Western Cloister study](cloister/README.md) to test the two horse views and a single interaction. It uses a scripted life.
 
 ## What runs today
 
