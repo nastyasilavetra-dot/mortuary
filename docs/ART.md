@@ -6,7 +6,7 @@
 
 The [playable fourth study](../cloister/README.md) opens the arcade to daylight. Keep the negative space between strokes. Vary pressure on the near piers and let the steps fade into the paper. The lower walk, rushes and fountain ground the bench. One stream lands outside the rim on a pebble, a detail the incarnation can examine. The cloth moves in the breeze. Pause courtyard motion independently of turns.
 
-Keep the menus at the edge of the image. The open book belongs to the horse. Preserve both views during inference, cloth motion and handover.
+Keep the menus at the edge of the image. Use one serif family, two sizes and regular and bold weights. Keep the controls in one ink. Reserve red text for failures and the last three moves. The open book belongs to the horse. Preserve both views during inference, cloth motion and handover.
 
 Keep the slight gothic fantasy in proportions, materials and customs. The setting is a working funerary complex with paths, gardens, animals and people who know their trades. Avoid the surreal administrative office, generic black leather fantasy costume, uniformly gloomy corridors and polished photographic concept art.
 

@@ -13,7 +13,7 @@ import {
 export type Signal = { words: string; bell: boolean }
 type Kind = 'turn' | 'needle' | 'curtain'
 export type Input = {
-  op: 'wake' | 'turn' | 'needle' | 'curtain' | 'retry' | 'skip'
+  op: 'wake' | 'turn' | 'needle' | 'curtain' | 'retry' | 'skip' | 'cancelWake'
   model?: string
   words?: string
   bell?: boolean
@@ -78,6 +78,13 @@ function prepare(b: Book, input: Input, models: string[]) {
   const p = phase(b)
   if (p === 'retry') {
     if (input.op === 'retry') return
+    // A failed first request has made no public move. Later lives cannot
+    // be discarded or silently switched to another model via this path.
+    if (input.op === 'cancelWake' && b.pending?.kind === 'turn' && b.current?.events.length === 0) {
+      b.current = null
+      b.pending = null
+      return
+    }
     if (input.op === 'skip' && b.pending?.kind === 'curtain') {
       last(b)!.comment = ''
       b.pending = null

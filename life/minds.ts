@@ -74,6 +74,11 @@ export function provider(url: string, key: string, send: typeof fetch = fetch) {
           { role: 'system', content: req.system },
           { role: 'user', content: req.message },
         ],
+        // Keep short public replies from losing their entire budget to deliberation.
+        ...(url === 'https://openrouter.ai/api/v1/chat/completions' &&
+        req.model.startsWith('nvidia/nemotron-3.5-')
+          ? { reasoning: { effort: 'none' } }
+          : {}),
         max_tokens: 1024,
       }),
     })

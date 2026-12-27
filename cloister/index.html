@@ -14,24 +14,66 @@
       :root {
         color-scheme: light;
         --ink: #192826;
-        --faint: #54584f;
         --paper: #f7f4e7;
         --rule: #a7a79b;
         --red: #902e20;
         --pad: 3.2vw;
+        --small: 14px;
+        --body: 17px;
       }
       body {
         margin: 0;
         background: var(--paper);
         color: var(--ink);
         font:
-          16px/1.45 Georgia,
+          400 var(--body)/1.42 Georgia,
           'Times New Roman',
           serif;
       }
+      button,
+      input,
+      select,
+      dialog,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        font: inherit;
+      }
+      h1,
+      h2,
+      h3,
+      strong,
+      .primary,
+      #title,
+      #pages summary {
+        font-weight: 700;
+      }
+      label,
+      small,
+      #meta,
+      nav,
+      .note,
+      #log,
+      #status,
+      #warning,
+      #error,
+      #connection p,
+      #connection a {
+        font-size: var(--small);
+      }
+      label,
+      small {
+        display: block;
+      }
       main {
         height: 100dvh;
-        min-height: 440px;
+        min-height: 430px;
         display: flex;
         flex-direction: column;
       }
@@ -56,57 +98,23 @@
         border-bottom: 1px solid var(--rule);
       }
       .brand {
-        gap: 13px;
+        gap: 12px;
       }
       .brand svg {
-        color: var(--red);
-        width: 33px;
-        height: 49px;
-      }
-      h1,
-      h2,
-      h3,
-      p {
-        margin: 0;
-        font-weight: 400;
-      }
-      h1,
-      h2 {
-        font-size: clamp(23px, 2.1vw, 32px);
-        line-height: 1.12;
-        letter-spacing: -0.03em;
-        font-style: italic;
-      }
-      small,
-      label,
-      .note,
-      #meta,
-      .kicker {
-        display: block;
-        color: var(--red);
-        font:
-          11px/1.45 'Courier New',
-          monospace;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-      }
-      .brand small {
-        letter-spacing: 0.28em;
-        margin-bottom: 2px;
+        width: 29px;
+        height: 44px;
       }
       button,
       input,
       select {
-        color: inherit;
         background: transparent;
-        font: inherit;
         border-radius: 0;
         border: 0;
         padding: 9px 12px;
       }
       button,
-      select {
+      select,
+      summary {
         cursor: pointer;
       }
       button {
@@ -119,8 +127,8 @@
         background: #eae6d8;
       }
       svg {
-        width: 20px;
-        height: 20px;
+        width: 19px;
+        height: 19px;
         stroke: currentColor;
         stroke-width: 1.4;
         fill: none;
@@ -128,7 +136,7 @@
         stroke-linejoin: round;
       }
       :focus-visible {
-        outline: 2px solid var(--red);
+        outline: 2px solid var(--ink);
         outline-offset: 2px;
       }
       button:disabled {
@@ -143,13 +151,10 @@
         border-bottom: 1px solid transparent;
       }
       nav button[aria-pressed='true'] {
-        color: var(--red);
         border-color: currentColor;
       }
       #motion {
-        padding-inline: 9px;
-        font-size: 14px;
-        color: var(--faint);
+        padding-inline: 8px;
         width: 34px;
       }
       #records {
@@ -157,15 +162,10 @@
         margin-left: 16px;
         padding: 6px 1px 6px 24px;
       }
-      #records:hover,
-      #log:hover {
-        color: var(--red);
-        background: transparent;
-      }
       #field {
         position: relative;
         flex: 1;
-        min-height: 150px;
+        min-height: 145px;
       }
       canvas {
         display: block;
@@ -183,30 +183,16 @@
         right: 0;
         bottom: 0;
         text-align: center;
-        color: var(--ink);
-        font-weight: 400;
-        padding: 28px 5px 9px;
-        background: linear-gradient(transparent, #f7f4e7e8 95%);
+        padding: 28px 4px 9px;
+        background: linear-gradient(transparent, #f7f4e7ed 95%);
         pointer-events: none;
-        font-size: 10px;
-        letter-spacing: 0.1em;
       }
       footer {
         position: relative;
-        min-height: 134px;
+        min-height: 132px;
         border-top: 1px solid var(--rule);
         gap: 3vw;
-        padding-block: 18px;
-      }
-      footer:before {
-        content: '';
-        position: absolute;
-        left: var(--pad);
-        top: -4px;
-        width: 7px;
-        height: 7px;
-        transform: rotate(45deg);
-        background: var(--red);
+        padding-block: 16px;
       }
       #info {
         min-width: 0;
@@ -218,33 +204,19 @@
         margin-bottom: 5px;
       }
       #title {
-        font-size: clamp(19px, 1.65vw, 25px);
-        line-height: 1.2;
-        font-style: italic;
         white-space: pre-wrap;
       }
-      #detail {
-        color: #444a40;
-        margin-top: 5px;
-        line-height: 1.35;
-        font-size: 16px;
-      }
-      #detail strong {
-        font-weight: normal;
-        color: var(--ink);
-      }
       #detail .bad,
-      #error {
+      #error,
+      #problem,
+      #meta[data-urgent] {
         color: var(--red);
       }
       #log {
         padding: 0;
-        color: var(--red);
-        font-style: italic;
         text-decoration: underline;
         text-underline-offset: 3px;
-        margin-top: 4px;
-        font-size: 15px;
+        margin-top: 6px;
       }
       .actions {
         gap: 20px;
@@ -253,46 +225,38 @@
       .primary {
         background: var(--ink);
         color: var(--paper);
-        padding: 12px 24px;
-        min-width: 145px;
-        gap: 20px;
-        font-size: 17px;
+        padding: 11px 22px;
+        min-width: 130px;
+        gap: 18px;
       }
       .primary:hover {
-        background: var(--red);
+        background: #354540;
       }
       .primary svg {
-        width: 23px;
+        width: 22px;
       }
-      select {
-        border-bottom: 1px solid #8e9185;
-        padding: 6px 3px;
-        max-width: min(24vw, 315px);
-        min-width: 160px;
+      #choice {
+        width: clamp(195px, 22vw, 296px);
+        min-width: 0;
       }
-      label {
-        color: var(--faint);
-        margin-left: 3px;
+      select,
+      input {
+        width: 100%;
+        border-bottom: 1px solid #898c7f;
+        padding: 6px 0;
       }
       #reply {
         flex: none;
         width: clamp(340px, 35vw, 520px);
       }
-      input {
-        width: 100%;
-        padding: 6px 0;
-        border-bottom: 1px solid #898c7f;
-        font-size: 18px;
-      }
       input::placeholder {
-        font-style: italic;
-        color: #65685f;
+        color: var(--ink);
         opacity: 1;
       }
       .tools {
         justify-content: space-between;
         margin-top: 10px;
-        gap: 10px;
+        gap: 8px;
       }
       .tools button {
         padding: 9px 14px;
@@ -301,16 +265,11 @@
         padding-left: 4px;
       }
       #ring[aria-pressed='true'] {
-        background: #ead9c9;
-        color: var(--red);
+        outline: 1px solid currentColor;
         padding-left: 10px;
       }
       #ring[aria-pressed='true']:after {
         content: '✓';
-      }
-      #status {
-        color: var(--faint);
-        font-style: italic;
       }
       footer[aria-busy='true'] :is(.actions, form) {
         visibility: hidden;
@@ -320,24 +279,15 @@
         right: var(--pad);
         bottom: 35%;
       }
-      @media (max-width: 800px) {
-        footer[aria-busy='true'] #status {
-          bottom: 24px;
-          right: 4%;
-        }
-      }
       #warning,
       #error {
         padding: 5px var(--pad);
-        background: #f1e6d5;
-        font-size: 15px;
       }
       dialog {
-        color: var(--ink);
         background: var(--paper);
         border: none;
         border-left: 1px solid var(--ink);
-        width: min(530px, 100%);
+        width: min(500px, 100%);
         height: 100dvh;
         max-height: 100%;
         max-width: 100%;
@@ -364,37 +314,47 @@
         gap: 0;
       }
       dialog nav button {
-        font-size: 16px;
         padding: 10px;
+      }
+      #connection {
+        overflow: auto;
+        padding: 22px 28px;
+      }
+      #connection .row {
+        padding: 0;
+      }
+      #connection p {
+        margin: 12px 0;
+      }
+      #connection label {
+        margin-top: 23px;
+      }
+      #connection .tools {
+        margin-top: 24px;
+      }
+      #forget {
+        padding: 5px 0;
+        text-decoration: underline;
       }
       #pages {
         overflow: auto;
         overscroll-behavior: contain;
         overflow-wrap: anywhere;
         padding: 22px 28px 60px;
-        font-size: 17px;
       }
       #pages p {
         margin: 7px 0 14px;
         white-space: pre-wrap;
       }
       #pages h3 {
-        font-size: 22px;
-        font-style: italic;
         margin-top: 20px;
       }
       #pages article {
         border-bottom: 1px solid var(--rule);
         padding: 17px 0 3px;
       }
-      #pages .aside {
-        font-style: italic;
-        color: var(--faint);
-      }
       summary {
-        cursor: pointer;
         padding: 10px 0;
-        color: var(--red);
       }
       details {
         border-bottom: 1px solid var(--rule);
@@ -405,20 +365,18 @@
       #export {
         border: 1px solid var(--rule);
         margin-top: 24px;
-        font-size: 16px;
       }
-      @media (max-width: 800px) {
+      @media (max-width: 840px) {
         header,
         footer {
           padding: 11px 4%;
-          gap: 10px;
+          gap: 12px;
         }
         header nav {
           gap: 0;
         }
         header button {
           padding: 6px 7px;
-          font-size: 15px;
         }
         .brand {
           gap: 6px;
@@ -435,41 +393,23 @@
           flex-direction: column;
           min-height: 0;
         }
+        footer[aria-busy='true'] #status {
+          bottom: 24px;
+          right: 4%;
+        }
         .actions {
           gap: 12px;
           justify-content: space-between;
         }
         .primary {
-          min-width: 130px;
+          min-width: 124px;
           padding: 10px 14px;
         }
         #reply {
           width: 100%;
         }
-        #title {
-          font-size: 20px;
-        }
-        #detail {
-          font-size: 15px;
-        }
         #info {
           max-height: 26vh;
-        }
-        #meta {
-          font-size: 10px;
-          letter-spacing: 0.08em;
-        }
-        #log {
-          font-size: 14px;
-        }
-        .note {
-          font-size: 9px;
-          letter-spacing: 0.02em;
-        }
-        select {
-          max-width: 48vw;
-          min-width: 0;
-          width: 100%;
         }
         #choice {
           flex: 1;
@@ -477,20 +417,16 @@
         .tools {
           margin-top: 8px;
         }
-        input {
-          font-size: 16px;
-        }
       }
       @media (max-width: 580px) {
+        :root {
+          --body: 16px;
+          --small: 13px;
+        }
         .brand svg,
-        #records span {
+        #records span,
+        .note span {
           display: none;
-        }
-        h1 {
-          font-size: 19px;
-        }
-        .brand small {
-          font-size: 10px;
         }
         #motion {
           width: 24px;
@@ -501,44 +437,37 @@
           margin-left: 5px;
         }
         #ask,
-        #skip {
+        #skip,
+        #another {
           white-space: normal;
           line-height: 1.15;
           padding: 3px;
-          max-width: 90px;
-          font-size: 15px;
         }
-        #actions:has(#ask:not([hidden])) .primary {
-          gap: 6px;
-          min-width: 0;
-          padding: 10px;
+        #actions:has(#ask:not([hidden])) {
+          flex-wrap: wrap;
         }
-        #pages {
+        #actions #ask {
+          order: 3;
+          width: 100%;
+        }
+        #pages,
+        #connection {
           padding: 16px 20px 40px;
         }
         dialog nav {
           padding-left: 10px;
         }
         dialog nav button {
-          padding-inline: 8px;
-          font-size: 15px;
+          padding-inline: 7px;
         }
       }
       @media (max-width: 370px) {
-        #actions:has(#ask:not([hidden])) {
-          flex-wrap: wrap;
-        }
-        #actions:has(#ask:not([hidden])) #ask {
-          order: 3;
-          width: 100%;
-          max-width: none;
-        }
         .tools {
           gap: 4px;
         }
         .tools button {
           min-width: 0;
-          font-size: 15px;
+          padding: 8px;
         }
         header {
           gap: 4px;
@@ -546,11 +475,8 @@
         header button {
           padding-inline: 4px;
         }
-        h1 {
-          font-size: 17px;
-        }
         dialog nav button {
-          padding-inline: 6px;
+          padding-inline: 5px;
         }
       }
       @media (max-height: 540px) and (orientation: landscape) {
@@ -564,9 +490,6 @@
           padding: 6px 2%;
           min-height: 43px;
         }
-        h1 {
-          font-size: 19px;
-        }
         .brand svg,
         .brand small,
         .note {
@@ -578,23 +501,14 @@
         #reply {
           width: 42%;
         }
-        #detail,
-        #log {
-          font-size: 14px;
-          margin-top: 2px;
-        }
-        #title {
-          font-size: 17px;
+        #choice {
+          max-width: 30vw;
         }
         button,
         .tools button,
         .primary {
-          font-size: 14px;
           padding: 6px;
           min-width: 0;
-        }
-        #ring {
-          padding: 3px;
         }
         input {
           padding: 3px 0;
@@ -633,7 +547,9 @@
       <div id="field">
         <canvas aria-label="Western Cloister. Drag to look, double-click to centre."></canvas>
         <div class="note">
-          Drag to look &nbsp; · &nbsp; V to switch &nbsp; · &nbsp; Double-click to centre
+          Drag to look<span>
+            &nbsp; · &nbsp; V to switch &nbsp; · &nbsp; Double-click to centre</span
+          >
         </div>
       </div>
       <div id="warning" hidden>
@@ -674,12 +590,49 @@
           </div>
         </form>
         <div class="actions" id="recovery" hidden>
-          <button id="skip">Skip farewell</button><button class="primary" id="retry">Retry</button>
+          <button id="another" hidden>Choose another model</button
+          ><button id="skip">Skip farewell</button><button class="primary" id="retry">Retry</button>
         </div>
         <div id="status" role="status"></div>
         <button id="reload" hidden>Reconnect</button>
       </footer>
     </main>
+    <dialog id="connection" aria-labelledby="providerTitle">
+      <div class="row">
+        <h2 id="providerTitle">Play with OpenRouter</h2>
+        <button id="cancel" aria-label="Close connection">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M4 20 20 4" /></svg>
+        </button>
+      </div>
+      <p>
+        The same model plays one life. Your words, the scene, readable tattoos and this life’s
+        exchanges go to OpenRouter and its provider. Your private book remains here.
+      </p>
+      <label for="models">Free text models</label>
+      <select id="models"></select>
+      <p id="catalogue" role="status"></p>
+      <div id="auth">
+        <label for="token">OpenRouter API key</label>
+        <input
+          type="password"
+          id="token"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="none"
+        />
+        <p>
+          Held in this tab until you reload or close it.
+          <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer noopener"
+            >Create a limited key</a
+          >
+        </p>
+      </div>
+      <button id="forget" hidden>Forget key</button>
+      <p id="problem" role="alert" hidden></p>
+      <div class="tools">
+        <button id="back">Cancel</button><button id="use" class="primary">Use model</button>
+      </div>
+    </dialog>
     <dialog id="book" aria-labelledby="bookTitle">
       <div class="row">
         <div>

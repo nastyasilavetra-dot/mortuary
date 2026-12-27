@@ -11,7 +11,14 @@ node ../life/server.mjs
 
 Open [the game](http://127.0.0.1:8421/). The server reads the built page at startup. Restart after rebuilding. The [model setup](../life/README.md) adds live text models to the incarnation menu. The 3D room and the server's /console read the same local journal.
 
-For an offline playthrough, open dist/game.html by itself (portable copy **Mortuary-Cloister.html**). The complete scene, shaders, models, offline engine and scripted Husk are embedded. Use a WebGL 2 browser. The portable file and `npm run dev` use browser storage where available. Use one tab, keep the file in the same place and export before closing. Neither connects to a model service.
+## Portable game
+
+Open dist/game.html by itself (download **Mortuary-Live.html**) in a WebGL 2 browser. The room, shaders and engine are embedded. The portable file and `npm run dev` use browser storage where available. Keep the file in the same place, use one tab and export before closing. Each file can have a separate journal.
+
+- Choose **Husk** for offline play. No account required.
+- Choose **OpenRouter…** under **Incarnation** to fetch named free text models. Choose one, enter a [limited OpenRouter key](https://openrouter.ai/settings/keys) in the game, press **Use model**, then **Start**. The game sends each turn directly to OpenRouter. The key is held in page memory and excluded from the journal and export. Reloading or leaving clears it. The next live request asks for it again. The provider receives your words, scene descriptions, the current transcript and readable ink. Private farewells go only to the departing context.
+- A transport failure preserves the request. Retry it, or use **Choose another model** if the first request failed before any move. A life in progress keeps its original model. If it becomes unavailable, resume later. The server version still uses its own configured model list and credentials.
+- Opening the model picker requests the public catalogue without a key. When unavailable it offers three known free IDs. The selection excludes automatic routers and paid routes. No key belongs in the game source.
 
 ## Play two lives
 

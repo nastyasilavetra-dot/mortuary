@@ -34,6 +34,7 @@ export function perceive(s: State) {
 export function lines(content: string, fields: string[]) {
   const values: Record<string, string> = {}
   for (const row of content.trim().split(/\r?\n/)) {
+    if (!row.trim()) continue
     const match = /^([A-Z]+):\s*(.*)$/i.exec(row.trim())
     if (!match) return {}
     const key = match[1].toUpperCase(),
@@ -49,8 +50,14 @@ export function lines(content: string, fields: string[]) {
   return values
 }
 export function parse(text: string) {
+  // Some endpoints fold the newline between a spoken sentence and DO.
+  // Require terminal punctuation and a single marker. Never run a quoted command.
+  const folded = /^SAY:[ \t]*(.+[.!?])[ \t]+DO:[ \t]+(.+)$/i.exec(text.trim())
+  if (folded && !/\b(?:SAY|DO):/i.test(folded[1] + ' ' + folded[2]))
+    text = 'SAY: ' + folded[1] + '\nDO: ' + folded[2]
   const fields = lines(text, ['SAY', 'DO'])
-  return { say: clip(fields.SAY || '', 600), attempted: clip(fields.DO || '', 320) }
+  const speech = (fields.SAY || '').replace(/^"([^"]*)"$/, '$1')
+  return { say: clip(speech, 600), attempted: clip(fields.DO || '', 320) }
 }
 
 const aliases: [RegExp, string][] = [
@@ -81,6 +88,7 @@ const aliases: [RegExp, string][] = [
   [/^listen(?: to (?:fountain|bell|horse))?$/, 'listen'],
   [/^wait$/, 'wait'],
   [/^ring bell$/, 'ring'],
+  [/^(?:take|lift|pick up|remove) bell(?: from (?:horse|skull)(?:['’]s cheek)?)?$/, 'take bell'],
 ]
 export function resolve(s: State, raw: string) {
   if (!s.moves) throw Error('Life over')
@@ -92,6 +100,7 @@ export function resolve(s: State, raw: string) {
     .replace(/\b(?:my|the|a|your|red|brass|stone|strip of)\s+/g, '')
     .replace(/\b(?:cloth|fabric|rag)\b/g, 'linen')
     .replace(/\s+/g, ' ')
+    .replace(/^(look at|inspect|examine|study) linen on bench$/, '$1 linen')
   const intent = aliases.find(([re]) => re.test(words))?.[1] || null
   const result = (code: string, text: string, state: State = { ...s, moves: s.moves - 1 }) => ({
     code,
@@ -107,6 +116,8 @@ export function resolve(s: State, raw: string) {
     return result('listened', 'Water patters on stone. One stream lands outside the basin.')
   if (intent === 'look')
     return result('looked', 'There are rushes in the paving joints. The steps have no handrail.')
+  if (intent === 'take bell')
+    return result('refused', 'The bell is fastened to the skull. It will not come away.')
   if (intent === 'ring')
     return result('refused', 'The horse controls the bell. You can ask it to ring.')
   if (intent === 'examine') {

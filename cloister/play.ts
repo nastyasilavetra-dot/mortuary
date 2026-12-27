@@ -16,7 +16,10 @@ const action = (e: View['events'][number]) =>
 function result(e: View['events'][number]) {
   if (e.intent === 'ring') return 'Only you can ring the bell.'
   if (e.code === 'unknown') return 'The room could not interpret the attempt.'
-  return e.text.replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they').replace(/\byour\b/g, 'their')
+  return e.text
+    .replace(/\bYou\b/g, 'They')
+    .replace(/\byou\b/g, 'they')
+    .replace(/\byour\b/g, 'their')
 }
 function add(parent: HTMLElement, tag: string, text: string, style = '') {
   const node = document.createElement(tag)
@@ -131,6 +134,23 @@ export async function play(
   for (const name of state.models)
     mind.add(new Option(name === 'Husk' ? 'Husk · scripted' : name, name))
   if (state.model && state.models.includes(state.model)) mind.value = state.model
+  const live = game.live
+  let selection = mind.value
+  if (live) {
+    mind.add(new Option('OpenRouter…', '@router'))
+    mind.onchange = async () => {
+      if (mind.value !== '@router') {
+        selection = mind.value
+        return
+      }
+      mind.value = selection
+      const id = await live.choose(selection)
+      if (!id) return
+      if (!Array.from(mind.options).some((o) => o.value === id))
+        mind.add(new Option(id.replace(/:free$/, ''), id), mind.options.length - 1)
+      selection = mind.value = id
+    }
+  }
   let ring = false
   function compose() {
     btn('ring').setAttribute('aria-pressed', String(ring))
@@ -158,6 +178,7 @@ export async function play(
     btn('ring').hidden = p !== 'turn'
     el('recovery').hidden = !enabled || p !== 'retry'
     btn('skip').hidden = state.pending !== 'curtain'
+    btn('another').hidden = state.pending !== 'turn' || !!state.events.length
   }
   function paint() {
     const { phase: p, id, model, events, end, room, comment, inscription } = state
@@ -181,6 +202,7 @@ export async function play(
             ? 'Left by the stairs'
             : 'Time ran out'
           : room.moves + ' moves left')
+    el('meta').toggleAttribute('data-urgent', !end && room.moves <= 3)
     log.hidden = false
     log.textContent = first ? 'What the horse knows' : 'Read this life'
     log.onclick = () => open(first ? 'brief' : 'current')
@@ -251,6 +273,17 @@ export async function play(
   }
   async function submit(input: Input) {
     if (busy) return
+    const model = input.op === 'wake' ? input.model : state.model
+    if (
+      live &&
+      model &&
+      model !== 'Husk' &&
+      !live.ready() &&
+      input.op !== 'cancelWake' &&
+      input.op !== 'skip'
+    ) {
+      if (!(await live.choose(model, true))) return
+    }
     busy = true
     alertUser('')
     document.querySelector('footer')!.setAttribute('aria-busy', 'true')
@@ -279,6 +312,7 @@ export async function play(
   }
   btn('ask').onclick = () => submit({ op: 'curtain' })
   btn('skip').onclick = () => submit({ op: 'skip' })
+  btn('another').onclick = () => submit({ op: 'cancelWake' })
   btn('retry').onclick = () => submit({ op: 'retry' })
   await sync(state)
 }

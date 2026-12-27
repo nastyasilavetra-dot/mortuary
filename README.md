@@ -18,7 +18,7 @@ node life/server.mjs
 
 Open [the cloister](http://127.0.0.1:8421/) in a WebGL 2 browser. **Records** opens the horse's private book. **Start** gives the incarnation the first move. The scripted Husk needs no account. See [model setup](life/README.md) to add named text models to the same menu. The server also keeps a [text console](http://127.0.0.1:8421/console) for debugging.
 
-[Room controls and tests](cloister/README.md) · For a portable offline game, open `cloister/dist/game.html` directly. This copy runs the Husk with a separate browser journal.
+[Room controls and tests](cloister/README.md) · For a portable offline game, open `cloister/dist/game.html` directly. This copy has its own browser journal. It plays the Husk offline or connects directly to a named free model with **Incarnation → OpenRouter…** and your own key for this tab.
 
 ## Earlier prototype
 
