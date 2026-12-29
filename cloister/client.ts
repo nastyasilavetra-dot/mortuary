@@ -4,6 +4,14 @@ import { husk } from '../life/minds.ts'
 
 type Game = ReturnType<typeof session>
 export type View = ReturnType<Game['read']>
+// A restored page, a cancelled opening and a jump by several turns must only
+// reconstruct the current pose. None should repeat an old gesture or signal.
+export function newExchange(next: View, previous?: View) {
+  if (!previous) return false
+  return next.id === previous.id
+    ? next.events.length === previous.events.length + 1
+    : next.id === previous.id + 1 && next.events.length === 1
+}
 type Driver = {
   [K in keyof Game]: (...args: Parameters<Game[K]>) => Promise<Awaited<ReturnType<Game[K]>>>
 }
@@ -32,7 +40,7 @@ export function connect(warn: () => void): Driver & { live?: ReturnType<typeof r
       archive: () => request('archive'),
       submit: (revision, input) => request('command', { revision, ...input }),
     }
-  const key = 'mortuary-3d-cloister-1'
+  const key = 'mortuary-3d-cloister-2'
   let raw: string | null = null
   try {
     raw = localStorage.getItem(key)
@@ -40,7 +48,7 @@ export function connect(warn: () => void): Driver & { live?: ReturnType<typeof r
     warn()
   }
   const initial: Book = raw ? JSON.parse(raw) : empty()
-  if (initial.version !== 'cloister/1') throw Error('Unknown save version.')
+  if (initial.version !== 'cloister/2') throw Error('Unknown save version.')
   const live = router()
   const models = ['Husk']
   const previous = initial.current?.model ?? initial.archive.at(-1)?.model

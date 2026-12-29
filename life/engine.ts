@@ -20,8 +20,11 @@ export type Input = {
 }
 export type Request = { kind: Kind; model: string; system: string; message: string }
 export type Answer = { content: string; served: string | null }
+type PromptVersion = 3 | 4
+const currentPrompt: PromptVersion = 4
 type Event = ReturnType<typeof resolve> &
   ReturnType<typeof parse> & {
+    prompt: PromptVersion
     observation: string
     signal: Signal
     sound: ReturnType<typeof ring>
@@ -44,8 +47,8 @@ type RecordLife = Life & {
 }
 type Job = { kind: Kind; signal: Signal }
 export type Book = {
-  version: 'cloister/1'
-  prompt: 1
+  version: 'cloister/2'
+  prompt: PromptVersion
   protocol: 1
   revision: number
   current: Life | null
@@ -53,8 +56,8 @@ export type Book = {
   pending: Job | null
 }
 export const empty = (): Book => ({
-  version: 'cloister/1',
-  prompt: 1,
+  version: 'cloister/2',
+  prompt: currentPrompt,
   protocol: 1,
   revision: 0,
   current: null,
@@ -92,6 +95,13 @@ function prepare(b: Book, input: Input, models: string[]) {
     }
     throw new Invalid('The previous request is unresolved.')
   }
+  // A saved request, including a prompt-3 retry above, must be rebuilt
+  // verbatim. Begin the new description only with a fresh signal.
+  if (b.prompt !== currentPrompt) {
+    for (const life of [...b.archive, b.current])
+      for (const event of life?.events ?? []) event.prompt ??= b.prompt
+    b.prompt = currentPrompt
+  }
   if (input.op === 'wake' && (p === 'wake' || p === 'curtain')) {
     if (!input.model || !models.includes(input.model))
       throw new Invalid('Choose an available mind.')
@@ -100,7 +110,7 @@ function prepare(b: Book, input: Input, models: string[]) {
       id: b.archive.length + 1,
       model: input.model,
       ink: skin(b),
-      state: start(),
+      state: start(last(b)?.state.pebble),
       events: [],
       end: null,
     }
@@ -120,31 +130,51 @@ function prepare(b: Book, input: Input, models: string[]) {
     throw new Invalid('Invalid witness signal.')
   b.pending = { kind: p, signal: { words: words.trim(), bell } }
 }
-function turnView(l: Life, signal: Signal) {
+function turnView(l: Life, signal: Signal, version: PromptVersion) {
   const sound = signal.bell ? ring(l.state) : null
+  const previous = l.events.at(-1)
+  const lastAction = previous?.attempted
+  let repeats = 0
+  if (lastAction) {
+    for (const e of l.events.slice().reverse()) {
+      if (e.attempted !== lastAction) break
+      repeats++
+    }
+  }
   const observation = [
-    l.events.length ? '' : 'You wake.',
-    perceive(l.state),
+    previous ? '' : 'You wake.',
+    perceive(l.state, version),
+    previous && lastAction
+      ? 'You just tried ' +
+        JSON.stringify(lastAction) +
+        (repeats > 1 ? ' (' + repeats + ' times in succession)' : '') +
+        '. ' +
+        previous.text
+      : '',
+    previous && !signal.words && !sound ? 'The horse gives no reply.' : '',
     signal.words ? 'The horse says ' + JSON.stringify(signal.words) : '',
     sound?.text,
   ]
     .filter(Boolean)
     .join('\n')
-  return { observation, sound }
+  return { observation, sound, prompt: version }
 }
 // Rebuild exclusively from this life. No provider IDs, historical archive,
 // raw model completions or witness-only fields enter a play request.
 export function prompt(b: Book): Request {
   const { kind, signal } = b.pending!
   const l = b.current ?? last(b)!
+  // Repeating the entire wake scene in every history entry can dwarf the
+  // choices themselves. Retain public exchanges and results in order.
   const history = l.events.map((e) => ({
-    heard: e.observation,
+    heard: e.signal.words,
+    sound: e.sound?.text ?? '',
     said: e.say,
     tried: e.attempted,
     result: e.text,
   }))
   let message = JSON.stringify({ unsignedInk: l.ink, history }) + '\n'
-  if (kind === 'turn') message += turnView(l, signal).observation
+  if (kind === 'turn') message += turnView(l, signal, b.prompt).observation
   else if (kind === 'needle') {
     message +=
       'This life has ended. ' +
@@ -171,9 +201,14 @@ function settle(b: Book, answer: Answer) {
   const served = answer.served
   if (kind === 'turn') {
     const l = b.current!,
-      view = turnView(l, signal),
+      view = turnView(l, signal, b.prompt),
       reply = parse(answer.content)
-    const result = resolve(l.state, reply.attempted)
+    const previous = l.events.at(-1)
+    const result = resolve(l.state, reply.attempted, {
+      hasInk: l.ink.length > 0,
+      sound: view.sound,
+      lastFocus: previous?.code === 'examined' ? previous.focus : undefined,
+    })
     l.events.push({ ...view, signal, served, ...reply, ...result })
     l.state = result.state
     l.end = result.code === 'departed' ? 'departed' : !result.state.moves ? 'expired' : null

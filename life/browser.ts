@@ -1,7 +1,7 @@
 // Portable test console. Only the deterministic control runs in the browser.
 import { session, empty } from './engine.ts'
 import { husk } from './minds.ts'
-const key = 'mortuary-offline-cloister-1'
+const key = 'mortuary-offline-cloister-2'
 let initial = empty()
 try {
   const raw = localStorage.getItem(key)

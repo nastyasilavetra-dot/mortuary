@@ -14,7 +14,7 @@ export function backend({ database, models, ask }) {
   )
   db.prepare('INSERT OR IGNORE INTO journal VALUES (1,0,?)').run(JSON.stringify(empty()))
   const initial = JSON.parse(db.prepare('SELECT book FROM journal WHERE id=1').get().book)
-  if (initial.version !== 'cloister/1') throw Error('Unknown save version')
+  if (initial.version !== 'cloister/2') throw Error('Unknown save version')
   const write = db.prepare('UPDATE journal SET revision=?,book=? WHERE id=1 AND revision=?')
   const game = session(initial, models, ask, (b) => {
     if (!write.run(b.revision, JSON.stringify(b), b.revision - 1).changes)
@@ -93,7 +93,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   if (models.some((m) => ['openrouter/free', 'openrouter/auto'].includes(m)))
     throw Error('Choose named models for this study.')
   const server = backend({
-    database: join(dir, 'cloister-1.sqlite'),
+    database: join(dir, 'cloister-2.sqlite'),
     models,
     ask: provider(endpoint, key),
   })

@@ -1,12 +1,19 @@
 import fs from 'node:fs'
-const html = fs.readFileSync('dist/index.html', 'utf8')
-const js = fs
-  .readFileSync(
-    'dist/assets/' + fs.readdirSync('dist/assets').find((x) => x.endsWith('.js')),
-    'utf8',
+
+// Keep the page and the embedded fonts usable directly from disk.
+const read = (path) => fs.readFileSync(path, 'utf8')
+const asset = (file) => read('dist/' + file)
+const license = read('node_modules/@fontsource-variable/archivo/LICENSE')
+const html = read('dist/index.html')
+  .replace(
+    /<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g,
+    (_, href) => '<style>/*\n' + license + '\n*/\n' + asset(href) + '</style>',
   )
-  .replaceAll('</script', '<\\/script')
-fs.writeFileSync(
-  process.argv[2] || 'study.html',
-  html.replace(/<script .*?<\/script>/, () => '<script type="module">' + js + '</script>'),
-)
+  .replace(
+    /<script [^>]*src="([^"]+)"[^>]*><\/script>/g,
+    (_, src) =>
+      '<script type="module">' + asset(src).replaceAll('</script', '<\\/script') + '</script>',
+  )
+if (/<(?:script [^>]*src=|link rel="stylesheet")/.test(html))
+  throw Error('External asset in portable game')
+fs.writeFileSync(process.argv[2] || 'study.html', html)

@@ -8,12 +8,12 @@
       box-sizing: border-box;
     }
     body {
+      --horse: #ba2030;
+      --mind: #1742b5;
       margin: 0;
-      color: #182527;
-      background: #f8f6ee;
-      font:
-        17px/1.42 Georgia,
-        serif;
+      color: #08090e;
+      background: white;
+      font: 17px/1.45 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
     }
     main {
       width: min(900px, 92%);
@@ -31,23 +31,23 @@
     header,
     footer {
       justify-content: space-between;
-      border-bottom: 1px solid #90918a;
+      border-bottom: 1px solid #b4b5bb;
       padding-bottom: 12px;
     }
     footer {
       margin-top: 24px;
-      border-top: 1px solid #90918a;
+      border-top: 1px solid #b4b5bb;
       border-bottom: none;
       padding-top: 12px;
     }
     h1 {
       margin: 0;
-      font-weight: normal;
+      font-weight: 800;
       font-size: 30px;
-      font-style: italic;
+      letter-spacing: -.035em;
     }
     h2 {
-      font-weight: normal;
+      font-weight: 650;
       margin: 10px 0;
       font-size: 24px;
     }
@@ -60,20 +60,24 @@
     output,
     summary,
     legend {
-      font: 12px/1.55 monospace;
-      letter-spacing: 0.045em;
-      color: #5d5c54;
-    }
-    small,
-    output,
-    legend {
-      text-transform: uppercase;
+      font: 550 15px/1.45 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      color: #52535d;
     }
     output,
     #error,
-    .horse small {
-      color: #982f20;
+    .horse small, .horse, input[type=text] {
+      color: var(--horse);
     }
+    .horse {
+      width: fit-content;
+      max-width: 90%;
+      margin: 0 0 1em auto;
+    }
+    .speech, .voice {
+      font-weight: 660;
+      font-size: 1.12em;
+    }
+    .speech { color: var(--mind); }
     #body {
       display: grid;
       grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
@@ -81,7 +85,7 @@
       margin: 22px 0;
     }
     aside {
-      border-left: 1px solid #cbc9be;
+      border-left: 1px solid #b4b5bb;
       padding-left: 20px;
       font-size: 16px;
     }
@@ -101,19 +105,20 @@
     select,
     input {
       font: inherit;
-      border: 1px solid #86877e;
+      border: 1px solid #63656f;
+      border-radius: 0;
       padding: 8px 12px;
       background: transparent;
       color: inherit;
       max-width: 100%;
     }
     button.main {
-      background: #192629;
-      color: #fffdf8;
+      background: #08090e;
+      color: #fff;
     }
     button:hover {
-      color: #fffdf8;
-      background: #893421;
+      color: #fff;
+      background: var(--mind);
     }
     button:disabled {
       cursor: wait;
@@ -124,27 +129,24 @@
       min-width: 165px;
     }
     input[type='checkbox'] {
-      accent-color: #92341e;
+      accent-color: var(--horse);
     }
     fieldset {
       padding: 14px 0 0;
       margin: 0;
       min-width: 0;
       border: 0;
-      border-top: 1px solid #90918a;
+      border-top: 1px solid #b4b5bb;
     }
     legend {
       padding: 0 12px 0 0;
     }
     article {
-      border-bottom: 1px solid #d4d3c7;
+      border-bottom: 1px solid #b4b5bb;
       padding: 10px 0;
     }
     article:last-child {
       border: none;
-    }
-    article:last-child .speech {
-      font-size: 22px;
     }
     #history {
       overflow: auto;
@@ -157,7 +159,7 @@
     }
     #info {
       font-size: 15px;
-      color: #4d514c;
+      color: #52535d;
     }
     @media (max-width: 620px) {
       main {
@@ -338,9 +340,12 @@
             ? 'The body falls still.'
             : 'The incarnation is awake.'
       $('info').textContent =
-        'The horse remembers every life. The next mind inherits only the last ten non-empty inscriptions.'
+        'The horse remembers every life. Ten non-empty inscriptions are readable. A pebble stays where it was put down.'
       $('count').textContent =
-        s.count + ' archived · ' + (s.id ? 'Linen · ' + s.room.linen : 'No life awake')
+        s.count + ' archived · ' + (s.id ? [
+          s.room.at, (s.room.damp ? 'Wet linen' : 'Linen') + ' on ' + s.room.linen,
+          s.room.pebble && 'Pebble · ' + s.room.pebble,
+        ].filter(Boolean).join(' · ') : 'No life awake')
       if (!s.events.length) {
         put(
           log,
@@ -350,7 +355,7 @@
         put(
           log,
           'p',
-          'Husk is a six-turn script for testing the handover. Its replies follow a few cues. It cannot understand a conversation.',
+          'Husk is a script for testing the handover. Ring when it first asks about the noise. It follows a few cues and cannot understand a conversation.',
         )
       }
       for (const [i, e] of s.events.entries()) {
@@ -359,7 +364,9 @@
         if (i) {
           const h = put(a, 'div', '', 'horse')
           put(h, 'small', 'Horse')
-          put(h, 'p', [e.signal.words, e.sound?.text].filter(Boolean).join(' ') || 'Silence.')
+          if (e.signal.words) put(h, 'p', e.signal.words, 'voice')
+          if (e.sound) put(h, 'p', e.sound.text)
+          if (!e.signal.words && !e.sound) put(h, 'p', 'Silence.')
         }
         put(a, 'small', 'Move ' + (i + 1) + ' · ' + (e.served || s.model))
         if (e.say) put(a, 'p', e.say, 'speech')
@@ -367,10 +374,10 @@
         put(a, 'p', e.text)
       }
       if (page && s.inscription !== undefined && trial.life.finalWords)
-        put(log, 'p', 'Horse — ' + trial.life.finalWords)
+        put(log, 'p', 'Horse — ' + trial.life.finalWords, 'horse voice')
       if (s.inscription !== undefined)
-        put(log, 'p', s.inscription ? 'Inscribed — ' + s.inscription : 'The needle went unused.')
-      if (s.comment) put(log, 'p', 'Private last word — ' + s.comment)
+        put(log, 'p', s.inscription ? 'Inscribed — ' + s.inscription : 'The needle went unused.', s.inscription ? 'speech' : '')
+      if (s.comment) put(log, 'p', 'Private last word — ' + s.comment, 'speech')
       $('skinTitle').textContent =
         s.inscription === undefined ? 'Readable ink' : 'For the next life'
       $('skin').replaceChildren()
@@ -464,6 +471,8 @@
         }
       } else if (p === 'retry') {
         button('Retry same request', () => ({ op: 'retry' }), true)
+        if (s.pending === 'turn' && !s.events.length)
+          button('Choose another model', () => ({ op: 'cancelWake' }))
         if (s.pending === 'curtain') button('Skip farewell', () => ({ op: 'skip' }))
       }
       log.scrollTop = log.scrollHeight

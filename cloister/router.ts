@@ -80,7 +80,13 @@ export function router() {
       e.preventDefault()
       close()
     }
-    el('cancel').onclick = el('back').onclick = () => close()
+    el('cancel').onclick = () => close()
+    const offline = !locked && preferred && preferred !== 'Husk'
+    el('back').textContent = offline ? 'Use Husk' : 'Cancel'
+    el('back').onclick = () => {
+      if (offline) clear()
+      close(offline ? 'Husk' : '')
+    }
     if (locked) {
       populate([preferred!])
       note.textContent = 'This life belongs to the model above.'
@@ -97,8 +103,7 @@ export function router() {
           if (!ids.length) throw Error()
           if (pending !== controller) return
           populate(ids, preferred)
-          note.textContent =
-            'Free endpoints can be busy. You can change models before the first move.'
+          note.textContent = 'You can change models until the first move.'
         })
         .catch(() => {
           if (pending === controller)
@@ -121,8 +126,9 @@ export function router() {
       secret ||= token.value.trim()
       close(list.value)
     }
-    token.onkeydown = (e) => {
-      if (e.key === 'Enter') el('use').click()
+    el('auth').onsubmit = (e) => {
+      e.preventDefault()
+      el('use').click()
     }
     dialog.showModal()
     return choice

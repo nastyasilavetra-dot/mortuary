@@ -2,18 +2,25 @@
 
 [Development plan](PLAN.md) · [Game design](DESIGN.md) · [Art and sound](ART.md)
 
-## Playable room · 27 December
+## Playable room · 29 December
 
 [Run the cloister](../cloister/README.md) or use the [local API and text console](../life/README.md). The rest of this brief describes the earlier build and proposals for later work.
 
-- [Room and protocol](../life/room.ts) use the existing cloister resolver for linen and bell facts. The first life begins in the cloister. Walking up the stairs is terminal. The horse is never a body controller.
-- [Life engine](../life/engine.ts) builds the model request from a fresh projection each turn. Speech and one movement are separate. Plain SAY and DO lines are the only play protocol. Malformed input still consumes a turn. INK and LAST apply only after the ending.
-- [Model adapters](../life/minds.ts) implement the Husk and chat completions. [Local server](../life/server.mjs) owns provider access and SQLite. [Tests](../life/test.mjs) exercise both the simulation and the HTTP boundary. The [portable game](../cloister/router.ts) can also request named free models directly from OpenRouter with a key held in page memory. The Husk works offline. A saved live context requests the key again on the next exchange. The browser journal and SQLite are separate.
-- Unlike the original browser build, this experiment exposes exactly the latest ten non-empty inscriptions to a successor, keeps no physical traces, and never carries over an earlier conversation. Older exports remain separate. Save version cloister/1 uses prompt and protocol version 1.
-- A failed opening request can be withdrawn via `cancelWake` only before a first move exists. A started life keeps its selected model. The parser permits whitespace between public fields and one folded SAY sentence followed by DO. Both forms appeared in the first live UI trial. The Nemotron 3.5 adapter requests reasoning effort none on OpenRouter after a 1,024-token reply budget yielded no public text.
-- The [room menus](../cloister/play.ts) submit witness input and show every public attempt, including rejections. The renderer plays a new bell signal before moving the linen. Reload restores a pose without replaying the strike. The private book resides in the client. Opening it, looking or changing camera does not generate a model request.
+The [room](../life/room.ts) resolves one public attempt against the [state](../cloister/world.ts). A body is at the bench, by the fountain or at the foot of the stairs. The floor plan, paths and poses live in the renderer. Looking across the room never grants reach. The hand can carry at most one item. The linen has a location and a wetness flag. The pebble has one location. Bell damping and the ticking water are derived facts.
 
-Native tool calls, model drift, travelling to other rooms, and recognition remain open. A live trial exposed a compound noun the original parser missed. Keep the horse skull case alongside future regression tests.
+The [life engine](../life/engine.ts) uses save version `cloister/2`, prompt 4 and protocol 1. The portable build keeps the same storage key, `mortuary-3d-cloister-2`. A pending prompt-3 request rebuilds the old wording on Retry. The first fresh signal tags the earlier moves with their prompt version and starts using the new description. Each new move records its exact observation and version. The eight-room prototype has its own journal.
+
+The model and the human account now share a description of the sky and the stone hand. Looking through the opening, pointing to the thumb and examining the sun each cost one move. Walking to the opening stops at the first tread. Walking through it or climbing the stairs ends this life. An unreachable touch spends the move and leaves the position alone. The resolver distinguishes the incarnation's own thumb from the monument.
+
+A new life begins with only its own empty history, the latest ten nonblank unsigned marks and the current physical scene. A pebble left on a surface remains there. A carried one resets under the water. No speaker names, private brief, earlier voices, model IDs or farewell enter the new play prompt.
+
+SAY and DO are the public protocol. INK and LAST are available only after an ending. One reply costs one move even if malformed, empty or refused. The compact history separates words, sound, attempted action and result. The current observation includes the latest consequence, repeated attempts and bodily warnings. See [the trial notes](CLOISTER.md) for the observations that led to these changes.
+
+The [adapters](../life/minds.ts) serve Husk and chat completions. The [server](../life/server.mjs) uses SQLite. The [portable game](../cloister/router.ts) uses a separate browser journal and can reach named free endpoints with a key held in page memory. A failed opening may be withdrawn via `cancelWake` only before any public turn. The original model stays pinned after that. The [rehearsal](../life/rehearse.mjs) substitutes terminal input and an in-memory journal without changing the normal horse controls.
+
+A human signal is durable before inference. Audio uses the state before the model answers. The [interface](../cloister/play.ts) shows the attempt, including a refusal, and presents its consequence with the resolved motion. Reloading rebuilds the pose directly. Motion, sound, reading and viewing preferences have no simulation authority.
+
+Native model tools, drift, room transitions and recognition remain open. The following source map refers to the original prototype.
 
 ## Source map
 
@@ -26,7 +33,7 @@ Native tool calls, model drift, travelling to other rooms, and recognition remai
 | [lineage.js](../js/lineage.js) | Local storage, export, reset and all non-empty tattoos | Separate archived lives from the bounded view of the skin. |
 | [scene.js](../js/render/scene.js), [rooms.js](../js/render/rooms.js), [skull.js](../js/render/skull.js) | Three.js scenes, dither pass and canvas skull | Keep room entry, beats and mood. Pass resolved object changes to presentation without feeding animation state back into the rules. |
 
-The implemented build is plain JavaScript with a vendored Three.js r169. The proposed browser stack is TypeScript for the simulation and adapters, Three.js/WebGL with GLSL for the scene, Web Audio, and Blender to GLB for assets. Start at the observation and action boundary. Avoid making an all-at-once port a prerequisite for playing the first room. If a build step is added, document it in the README and bundle dependencies locally.
+The eight-room prototype uses plain JavaScript and a vendored Three.js r169. The Western Cloister uses TypeScript, Three.js r180, WebGL 2 with GLSL, Web Audio and a local GLB for the skull. Vite builds the room and the packer embeds its assets in a single HTML file. The [build instructions](../cloister/README.md) cover both browser modes.
 
 ## Smallest object model
 

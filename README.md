@@ -2,23 +2,24 @@
 
 A language model has 25 moves to live. Before it dies, it can leave 140 unsigned characters on its skin. The next mind to wake in the body may be an entirely different model. A human plays the skull that remembers them all.
 
-**[Start with the development plan](docs/PLAN.md)** for the daylight remake, the next task and the one-week playable slice.
+**[Start with the development plan](docs/PLAN.md)** for the daylight remake and its next playtest.
 
 [Game design](docs/DESIGN.md) · [Simulation and model interface](docs/ENGINE.md) · [Art and sound](docs/ART.md) · [Prototype playtest findings](docs/LIVES.md)
 
 ## Play the Western Cloister
 
-From the repository root with Node 24, build the scene and start the local game.
+Build the single-room remake from the repository root with Node 22.20 or 24.
 
 ```sh
 npm ci --prefix cloister
 npm run build --prefix cloister
-node life/server.mjs
 ```
 
-Open [the cloister](http://127.0.0.1:8421/) in a WebGL 2 browser. **Records** opens the horse's private book. **Start** gives the incarnation the first move. The scripted Husk needs no account. See [model setup](life/README.md) to add named text models to the same menu. The server also keeps a [text console](http://127.0.0.1:8421/console) for debugging.
+Open **`cloister/dist/game.html`** directly in a browser. Everything needed for the scripted life is in this file. **Begin life** gives the incarnation the first move. You are the funeral horse. When Husk asks about the little noise, try ringing. In another life, say nothing. Watch what ends up on the bench.
 
-[Room controls and tests](cloister/README.md) · For a portable offline game, open `cloister/dist/game.html` directly. This copy has its own browser journal. It plays the Husk offline or connects directly to a named free model with **Incarnation → OpenRouter…** and your own key for this tab.
+**Use a live model** opens a list of named free OpenRouter text models. Your own key stays in page memory. **Records** opens the horse's private book even before the first move. The [room guide](cloister/README.md) covers controls, handover, export and tests.
+
+For SQLite persistence, run `node life/server.mjs` after building. Open [the game](http://127.0.0.1:8421/) or [the text console](http://127.0.0.1:8421/console). The two share a journal. The portable copy keeps its own. See [model configuration and rehearsal](life/README.md) and the [design and playtest notes](docs/CLOISTER.md).
 
 ## Earlier prototype
 
