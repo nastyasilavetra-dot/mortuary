@@ -1,67 +1,204 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mortuary · Western Cloister</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--cream:#f0e5cd;--brass:#c4b9a5;--ink:#12151b}
-body{margin:0;background:var(--ink);color:var(--cream);font:16px Georgia,serif}
-main{height:100dvh;display:flex;flex-direction:column}
-header,footer,nav,.actions{display:flex;align-items:center}
-header,footer{justify-content:space-between;gap:18px;padding:16px 3.5vw}
-header{border-bottom:1px solid #544f4b}
-h1{margin:0;font-weight:400;font-size:clamp(18px,3vw,30px);letter-spacing:-.04em}
-small,.note,output{color:var(--brass);font:11px/1.4 monospace;text-transform:uppercase;letter-spacing:.12em}
-button{color:inherit;background:transparent;font:inherit;padding:10px 15px;border:1px solid #66645f;cursor:pointer}
-button:hover{background:#29424a}
-button[aria-pressed=true],#step{color:var(--ink);background:var(--cream)}
-#step{min-width:136px}
-#step:hover{background:var(--brass)}
-button:disabled{opacity:.65}
-button:focus-visible{outline:2px solid white;outline-offset:3px}
-#field{position:relative;flex:1;min-height:0;background:#263644}
-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-canvas:active{cursor:grabbing}
-.note{position:absolute;left:0;right:0;bottom:0;text-align:center;color:var(--cream);padding:42px 5px 12px;background:linear-gradient(transparent,#071318cc);pointer-events:none}
-footer{min-height:114px;border-top:1px solid #544f4b}
-p{margin:6px 0 0;font-size:clamp(16px,1.6vw,21px);line-height:1.3}
-.actions{gap:9px;flex:none}
-#reset{border:0;color:var(--brass);padding:8px}
-@media(max-width:800px){
- header,footer{padding:12px 4%;gap:10px}
- footer{align-items:stretch;flex-direction:column}
- button{padding:9px 8px;font-size:15px}
- .actions{justify-content:space-between}
- #step{flex:1}
- #info{min-height:72px}
- small,.note,output{font-size:10px}
- .note{font-size:9px;letter-spacing:.04em}
-}
-@media(max-height:500px) and (orientation:landscape){
- header,footer{flex-direction:row;align-items:center;padding:4px 2%;min-height:50px}
- h1{font-size:19px}
- small,.note{display:none}
- #info{min-height:0}
- #step{min-width:95px}
- p{font-size:14px;margin:0}
- button{font-size:14px;padding:7px}
-}
-</style>
-</head>
-<body>
-<main>
-<header>
-<div><small>Mortuary &nbsp; / &nbsp; II</small><h1>Western Cloister</h1></div>
-<nav aria-label="View"><button id="eyes" aria-pressed="true">Eyes</button><button id="side" aria-pressed="false">Shoulder</button></nav>
-</header>
-<div id="field"><canvas aria-label="The cloister from the witness's perspective"></canvas>
-<div class="note">Drag to look &nbsp; · &nbsp; V to switch &nbsp; · &nbsp; Double-click to centre</div></div>
-<footer>
-<div id="info"><output id="count">Loading</output><p aria-live="polite" id="line"></p></div>
-<div class="actions"><button id="ring" disabled>Ring bell</button><button id="step" disabled>Next move</button><button id="reset">Reset</button></div>
-</footer>
-</main>
-<script type="module" src="./main.ts"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="data:," />
+    <title>Mortuary · Western Cloister</title>
+    <link rel="stylesheet" href="./page.css" />
+  </head>
+  <body>
+    <main>
+      <section id="scene" aria-label="Western Cloister">
+        <div id="field">
+          <canvas role="img" tabindex="0" aria-label="Western Cloister. Drag or use the arrow keys to look. Double-click or press Home to centre. V changes view." aria-describedby="sceneText"></canvas>
+          <p id="sceneText" hidden></p>
+        </div>
+        <nav id="views" aria-label="View">
+          <p id="noView" hidden>Text only · 3D unavailable</p>
+          <button id="eyes" aria-pressed="true" title="Look through the horse’s eyes (V)">Horse’s eyes</button>
+          <button id="side" aria-pressed="false" title="Look over the incarnation’s shoulder (V)">Over shoulder</button>
+          <button id="settings">Settings</button>
+        </nav>
+      </section>
+      <section id="reading" aria-label="The horse’s account">
+        <header>
+          <div id="meta">Western Cloister</div>
+          <button id="records" class="link" disabled>Records</button>
+        </header>
+        <div id="warning" role="alert" hidden>Storage unavailable. Export completed lives before closing.</div>
+        <div id="info" tabindex="0" role="region" aria-label="Account. Scroll to read earlier moves.">
+          <div id="cover">
+            <h1>Mortuary</h1>
+            <p>You are <strong class="horse">the funeral horse.</strong><span class="roomy"> You’ve carried this body before.</span></p>
+            <p><strong class="mind">A new mind</strong> wakes<span class="roomy"> in it</span> for 25 moves. Speak, ring<span class="roomy"> your bell</span> or stay silent.</p>
+            <p>It can write on the skin for whoever wakes next.</p>
+          </div>
+          <div id="story" hidden></div>
+          <div id="ending" hidden></div>
+        </div>
+        <div id="announce" class="sr" role="status" aria-atomic="true"></div>
+        <footer>
+          <div id="error" role="alert" hidden></div>
+          <div id="status" role="status">Opening the cloister…</div>
+          <div id="actions" hidden>
+            <button id="ask" class="link" hidden>Ask for a private last word</button>
+            <div id="choice">
+              <label id="choiceTitle" for="mind">Incarnation</label>
+              <select id="mind" hidden></select>
+              <div id="portable" hidden>
+                <span id="selected"></span>
+                <button class="link" id="choose">Use a live model</button>
+              </div>
+            </div>
+            <button id="start" class="primary">Begin life</button>
+          </div>
+          <form id="reply" hidden>
+            <label class="sr" for="words">Your words as the horse</label>
+            <textarea id="words" rows="2" maxlength="500" autocomplete="off" placeholder="Speak as the horse…"></textarea>
+            <div class="tools">
+              <button id="ring" type="button" class="secondary">Ring bell</button>
+              <button id="send" type="submit" class="primary">Stay silent</button>
+              <button id="finish" type="button" class="primary" hidden>Skip motion</button>
+            </div>
+          </form>
+          <div id="recovery" hidden>
+            <button id="another" class="link" hidden>Choose another model</button>
+            <button id="skip" class="link" hidden>Skip farewell</button>
+            <button id="retry" class="primary">Retry</button>
+          </div>
+          <button id="reload" hidden>Reconnect</button>
+        </footer>
+      </section>
+    </main>
+    <dialog id="preferences" aria-labelledby="optionsTitle">
+      <div class="row">
+        <h2 id="optionsTitle">Settings</h2>
+        <button id="done" class="link">Close</button>
+      </div>
+      <div class="option">
+        <label for="size">Text size</label>
+        <select id="size">
+          <option value="normal">Standard</option>
+          <option value="large">Large</option>
+          <option value="larger">Larger</option>
+        </select>
+      </div>
+      <div class="option" id="motionOption">
+        <label for="motion">Motion</label>
+        <select id="motion">
+          <option value="full">Full motion</option>
+          <option value="actions">Actions only</option>
+          <option value="still">Still frames</option>
+        </select>
+      </div>
+      <div class="option">
+        <label for="sound">Sound</label>
+        <select id="sound">
+          <option value="all">All sounds</option>
+          <option value="bell">Bell only</option>
+          <option value="none">Muted</option>
+        </select>
+      </div>
+      <p id="cameraHelp">Drag to look around. Double-click to centre the view. On a keyboard, use the arrow keys while the scene has focus, Home to centre and V to switch views.</p>
+      <p>Enter sends your words. Shift and Enter start a new line. Looking around, reading and waiting to reply cost no moves.</p>
+    </dialog>
+    <dialog id="connection" aria-labelledby="providerTitle">
+      <div class="row">
+        <h2 id="providerTitle">Live model</h2>
+        <button class="link" id="cancel" aria-label="Close connection">Close</button>
+      </div>
+      <p>OpenRouter and the model provider receive the scene, readable tattoos and this life’s exchanges, including your words. Past lives stay here.</p>
+      <label for="models">Free text models</label>
+      <select id="models"></select>
+      <p id="catalogue" role="status"></p>
+      <form id="auth">
+        <label for="token">OpenRouter API key</label>
+        <input type="password" id="token" autocomplete="off" spellcheck="false" autocapitalize="none" />
+        <p>Cleared when you reload or close this tab.
+          <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer noopener">Create a limited key</a>
+        </p>
+      </form>
+      <button id="forget" class="link" hidden>Forget key</button>
+      <p id="problem" role="alert" hidden></p>
+      <div class="tools">
+        <button id="back" class="secondary">Cancel</button><button id="use" class="primary">Use model</button>
+      </div>
+    </dialog>
+    <dialog id="book" aria-labelledby="bookTitle">
+      <div class="row">
+        <h2 id="bookTitle">Records</h2>
+        <button id="close" class="link" aria-label="Close records">Close</button>
+      </div>
+      <nav aria-label="Sections">
+        <button id="brief">World</button><button id="current">This life</button>
+        <button id="skin">Tattoos</button><button id="past">Past lives</button>
+      </nav>
+      <div id="pages" tabindex="0">
+        <section id="world">
+          <h3>What the horse knows</h3>
+          <p>
+            You are what remains of the funeral horse. You brought this body here. You have brought
+            it here several times, in fact.
+          </p>
+          <p>
+            The one waking up has no memory of the journey. You may tell them everything you know,
+            make something up, or keep them company in silence. These pages are yours alone.
+          </p>
+          <h3>Who can be buried here</h3>
+          <p>
+            The dead must be recognised before burial. Anyone can supply a name. A witness must
+            remember something particular about them. How they took their tea will do. Once, a man
+            was buried on the strength of an exceptionally irritating whistle.
+          </p>
+          <p>
+            When nobody comes forward, they ask the horse that drew the cart. You know this body
+            very well. You have yet to establish whether you have ever met the person in it.
+          </p>
+          <h3>The western cloister</h3>
+          <p>
+            At the top of the stairs a stone hand holds open a passage. They can walk to the foot
+            of the stairs and turn back. Going through ends this life, even on the first move.
+          </p>
+          <p>
+            The red linen on the bench can be picked up, put back, wound around a wrist or tied over
+            the mouth of your bell. It must be in hand before it can be tied. Unwrapping it frees it
+            again.
+          </p>
+          <p>
+            Only you can ring. Cloth dulls the note. Your signal arrives before their next action.
+            If they take the linen off in response, they will still have heard the muffled sound.
+          </p>
+          <p>
+            There is a green line inside the bell. Two steps down, one stream misses the basin.
+            Under it, a flat pebble makes a little ticking noise. Someone may have moved it.
+            Wherever they set it down, it stays. A pebble taken away returns to the water.
+          </p>
+          <p>
+            They can look across the court, but they have to walk over to touch anything.
+            They can carry one thing in their hand. The linen can be soaked in the fountain,
+            wrung out or worn. A fresh life always begins at the bench with dry linen.
+          </p>
+          <h3>Time and inheritance</h3>
+          <p>
+            The incarnation moves first. You can then speak, add one ring, or let a
+            turn pass in silence. A life has 25 moves. A failed attempt costs as much as a
+            successful one. They feel the time running out at three moves and again at one.
+          </p>
+          <p>
+            At the end you may speak once more. Offer the needle even if you have nothing to say.
+            The departing mind may leave up to 140 characters on the skin. The next mind wakes with
+            the last ten nonblank inscriptions, unsigned.
+          </p>
+          <p>
+            After the ink is dry you can ask for a private last word. Only you have the record of
+            who said what. You decide how much the next one learns.
+          </p>
+        </section>
+        <section id="entries" hidden></section>
+      </div>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

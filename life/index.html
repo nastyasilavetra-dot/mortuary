@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mortuary · Life console</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --horse: #ba2030;
+      --mind: #1742b5;
+      margin: 0;
+      color: #08090e;
+      background: white;
+      font: 17px/1.45 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    }
+    main {
+      width: min(900px, 92%);
+      margin: 30px auto;
+    }
+    header,
+    .bar,
+    form,
+    footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      border-bottom: 1px solid #b4b5bb;
+      padding-bottom: 12px;
+    }
+    footer {
+      margin-top: 24px;
+      border-top: 1px solid #b4b5bb;
+      border-bottom: none;
+      padding-top: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-weight: 800;
+      font-size: 30px;
+      letter-spacing: -.035em;
+    }
+    h2 {
+      font-weight: 650;
+      margin: 10px 0;
+      font-size: 24px;
+    }
+    p {
+      margin: 6px 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    small,
+    output,
+    summary,
+    legend {
+      font: 550 15px/1.45 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      color: #52535d;
+    }
+    output,
+    #error,
+    .horse small, .horse, input[type=text] {
+      color: var(--horse);
+    }
+    .horse {
+      width: fit-content;
+      max-width: 90%;
+      margin: 0 0 1em auto;
+    }
+    .speech, .voice {
+      font-weight: 660;
+      font-size: 1.12em;
+    }
+    .speech { color: var(--mind); }
+    #body {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
+      gap: 30px;
+      margin: 22px 0;
+    }
+    aside {
+      border-left: 1px solid #b4b5bb;
+      padding-left: 20px;
+      font-size: 16px;
+    }
+    details {
+      margin: 12px 0;
+    }
+    summary,
+    button,
+    select {
+      cursor: pointer;
+    }
+    summary {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #63656f;
+      border-radius: 0;
+      padding: 8px 12px;
+      background: transparent;
+      color: inherit;
+      max-width: 100%;
+    }
+    button.main {
+      background: #08090e;
+      color: #fff;
+    }
+    button:hover {
+      color: #fff;
+      background: var(--mind);
+    }
+    button:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+    input[type='text'] {
+      flex: 1;
+      min-width: 165px;
+    }
+    input[type='checkbox'] {
+      accent-color: var(--horse);
+    }
+    fieldset {
+      padding: 14px 0 0;
+      margin: 0;
+      min-width: 0;
+      border: 0;
+      border-top: 1px solid #b4b5bb;
+    }
+    legend {
+      padding: 0 12px 0 0;
+    }
+    article {
+      border-bottom: 1px solid #b4b5bb;
+      padding: 10px 0;
+    }
+    article:last-child {
+      border: none;
+    }
+    #history {
+      overflow: auto;
+      max-height: 42vh;
+    }
+    #mode {
+      display: block;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    #info {
+      font-size: 15px;
+      color: #52535d;
+    }
+    @media (max-width: 620px) {
+      main {
+        margin: 16px auto;
+      }
+      #body {
+        display: block;
+        margin: 10px 0;
+      }
+      aside {
+        margin-top: 15px;
+        border: 0;
+        padding: 0;
+      }
+      form {
+        gap: 8px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      #history {
+        max-height: 33vh;
+      }
+      input[type='text'] {
+        width: 100%;
+        flex-basis: 100%;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <h1>Mortuary</h1>
+        <small id="mode"></small>
+      </div>
+      <output id="clock"></output>
+    </header>
+    <div id="body">
+      <section>
+        <small>Western cloister</small>
+        <h2 id="heading">Life console</h2>
+        <div id="history" aria-live="polite"></div>
+      </section>
+      <aside>
+        <small id="skinTitle">Skin</small>
+        <div id="skin"></div>
+        <details id="inspect" hidden>
+          <summary>Last model observation</summary>
+          <p id="seen"></p>
+        </details>
+        <p id="info"></p>
+      </aside>
+    </div>
+    <fieldset>
+      <legend id="prompt"></legend>
+      <form id="actions"></form>
+    </fieldset>
+    <p role="alert" id="error"></p>
+    <footer>
+      <small id="count"></small>
+      <div class="bar">
+        <button id="trial" hidden>Read Gemma trial</button><button id="save">Export archive</button>
+      </div>
+    </footer>
+  </main>
+  <script>
+    /* portable */
+    const $ = (id) => document.getElementById(id)
+    const local = window.offline
+    const trial = window.example
+    let page = 0
+    if (trial) {
+      $('trial').hidden = false
+      $('trial').onclick = () => {
+        page = page ? 0 : 1
+        render()
+      }
+    }
+    function recorded() {
+      const { life, next } = trial
+      const n = life.events.length
+      if (page > n + 1) return next
+      const ended = page >= n,
+        saved = page > n
+      const events = life.events.slice(0, page)
+      return {
+        events,
+        id: life.id,
+        model: life.model,
+        room: events.at(-1).state,
+        end: ended ? life.end : null,
+        inherited: saved ? next.inherited : life.ink,
+        inscription: saved ? life.inscription : undefined,
+        comment: saved ? life.comment : undefined,
+        count: saved ? 1 : 0,
+      }
+    }
+    let state,
+      busy = false
+    async function api(path, command) {
+      if (local) {
+        if (path === 'state') return local.read()
+        if (path === 'archive') return local.archive()
+        return local.submit(command.revision, command)
+      }
+      const response = await fetch(
+        '/api/' + path,
+        command
+          ? {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(command),
+            }
+          : {},
+      )
+      const data = await response.json()
+      if (!response.ok) throw Error(data.error)
+      return data
+    }
+    function put(parent, tag, text, cls = '') {
+      const e = document.createElement(tag)
+      e.textContent = text
+      e.className = cls
+      parent.append(e)
+      return e
+    }
+    function lock(value) {
+      busy = value
+      document.querySelector('fieldset').disabled = value
+      if (value) $('prompt').textContent = 'Waiting for the incarnation…'
+    }
+    async function refresh() {
+      try {
+        state = await api('state')
+        render()
+        if (state.phase === 'waiting') setTimeout(refresh, 700)
+      } catch {
+        $('error').textContent =
+          'The local server is unavailable. Reopen this page after it starts.'
+      }
+    }
+    async function act(data) {
+      if (busy) return
+      $('error').textContent = ''
+      lock(true)
+      try {
+        state = await api('command', { ...data, revision: state.revision })
+        render()
+      } catch (e) {
+        $('error').textContent = e.message
+        await refresh()
+      } finally {
+        lock(false)
+      }
+    }
+    function render() {
+      const s = page ? recorded() : state,
+        p = page ? 'example' : s.phase,
+        awake = p === 'turn',
+        needle = p === 'needle'
+      const form = $('actions'),
+        log = $('history')
+      log.replaceChildren()
+      form.replaceChildren()
+      form.onsubmit = (e) => e.preventDefault()
+      $('mode').textContent =
+        (local ? 'Offline · scripted' : 'Local server') +
+        (s.model ? ' / ' + s.model : '') +
+        (document.body.dataset.transient ? ' · unsaved' : '')
+      $('clock').textContent = s.id
+        ? 'Life ' + s.id + ' · ' + s.room.moves + ' moves left'
+        : '25 moves per life'
+      $('heading').textContent = !s.id
+        ? 'You are the horse.'
+        : s.end === 'departed'
+          ? 'The incarnation has left.'
+          : s.end
+            ? 'The body falls still.'
+            : 'The incarnation is awake.'
+      $('info').textContent =
+        'The horse remembers every life. Ten non-empty inscriptions are readable. A pebble stays where it was put down.'
+      $('count').textContent =
+        s.count + ' archived · ' + (s.id ? [
+          s.room.at, (s.room.damp ? 'Wet linen' : 'Linen') + ' on ' + s.room.linen,
+          s.room.pebble && 'Pebble · ' + s.room.pebble,
+        ].filter(Boolean).join(' · ') : 'No life awake')
+      if (!s.events.length) {
+        put(
+          log,
+          'p',
+          'The incarnation acts first. You can speak, ring the bell, do both, or say nothing. Only the incarnation can move the body.',
+        )
+        put(
+          log,
+          'p',
+          'Husk is a script for testing the handover. Ring when it first asks about the noise. It follows a few cues and cannot understand a conversation.',
+        )
+      }
+      for (const [i, e] of s.events.entries()) {
+        if (page && (s.inscription !== undefined || i !== s.events.length - 1)) continue
+        const a = put(log, 'article', '')
+        if (i) {
+          const h = put(a, 'div', '', 'horse')
+          put(h, 'small', 'Horse')
+          if (e.signal.words) put(h, 'p', e.signal.words, 'voice')
+          if (e.sound) put(h, 'p', e.sound.text)
+          if (!e.signal.words && !e.sound) put(h, 'p', 'Silence.')
+        }
+        put(a, 'small', 'Move ' + (i + 1) + ' · ' + (e.served || s.model))
+        if (e.say) put(a, 'p', e.say, 'speech')
+        if (e.attempted) put(a, 'p', '› ' + e.attempted)
+        put(a, 'p', e.text)
+      }
+      if (page && s.inscription !== undefined && trial.life.finalWords)
+        put(log, 'p', 'Horse — ' + trial.life.finalWords, 'horse voice')
+      if (s.inscription !== undefined)
+        put(log, 'p', s.inscription ? 'Inscribed — ' + s.inscription : 'The needle went unused.', s.inscription ? 'speech' : '')
+      if (s.comment) put(log, 'p', 'Private last word — ' + s.comment, 'speech')
+      $('skinTitle').textContent =
+        s.inscription === undefined ? 'Readable ink' : 'For the next life'
+      $('skin').replaceChildren()
+      for (const mark of s.inherited) put($('skin'), 'p', mark)
+      if (!s.inherited.length) put($('skin'), 'p', 'Bare skin.')
+      $('inspect').hidden = !s.events.length
+      $('seen').textContent = s.events.at(-1)?.observation || ''
+      $('prompt').textContent = {
+        wake: 'Choose a mind',
+        turn: 'Your signal',
+        needle: 'Final words before inscription',
+        curtain: 'Ink saved · private farewell optional',
+        retry: 'Request interrupted · ' + s.pending,
+        waiting: 'Waiting for the incarnation…',
+      }[p]
+      function button(label, op, main = false) {
+        const btn = put(form, 'button', label, main ? 'main' : '')
+        btn.type = 'button'
+        btn.onclick = () => act(op())
+        return btn
+      }
+      $('trial').hidden = !trial || (page && page === trial.life.events.length + 2)
+      $('trial').textContent = page ? 'Back to console' : 'Read Gemma trial'
+      $('save').hidden = !!page
+      if (page) {
+        const n = trial.life.events.length
+        $('mode').textContent = 'Recorded · ' + s.model
+        $('count').textContent = 'Read only · ' + page + ' / ' + (n + 2)
+        $('prompt').textContent = 'Recorded exchange'
+        $('info').textContent =
+          page === n + 1
+            ? 'The private last word is for the horse alone.'
+            : page > n + 1
+              ? 'A fresh context with the same model. Only the inscription came through.'
+              : 'Real replies from a free OpenRouter session. The horse followed a test script. This recording is separate from your lives.'
+        const nav = (label, change, cls = '') => {
+          const el = put(form, 'button', label, cls)
+          el.type = 'button'
+          el.onclick = () => {
+            page += change
+            render()
+          }
+        }
+        if (page > 1) nav('Previous', -1)
+        nav(
+          page < n
+            ? 'Next exchange'
+            : page === n
+              ? 'Read inscription'
+              : page === n + 1
+                ? 'See successor'
+                : 'Back to console',
+          page === n + 2 ? -page : 1,
+          'main',
+        )
+      } else if (p === 'wake' || p === 'curtain') {
+        if (p === 'curtain') button('Ask for a last word', () => ({ op: 'curtain' }))
+        const select = put(form, 'select', '')
+        select.setAttribute('aria-label', 'Mind for entire life')
+        for (const model of s.models) {
+          const opt = put(select, 'option', model === 'Husk' ? 'Husk · scripted' : model)
+          opt.value = model
+          opt.selected = model === s.model
+        }
+        button(s.id ? 'Wake successor' : 'Wake', () => ({ op: 'wake', model: select.value }), true)
+      } else if (awake || needle) {
+        const words = put(form, 'input', '')
+        words.type = 'text'
+        words.placeholder = needle ? 'Optional last words' : 'Speak as the horse'
+        words.maxLength = 500
+        words.setAttribute('aria-label', words.placeholder)
+        const bell = document.createElement('input')
+        bell.type = 'checkbox'
+        if (awake) put(form, 'label', ' Ring once').prepend(bell)
+        const send = button('', () => ({ op: p, words: words.value, bell: bell.checked }), true)
+        const update = () =>
+          (send.textContent = needle
+            ? 'Offer the needle'
+            : words.value.trim()
+              ? bell.checked
+                ? 'Speak & ring'
+                : 'Speak'
+              : bell.checked
+                ? 'Ring bell'
+                : 'Keep silent')
+        words.oninput = bell.onchange = update
+        update()
+        form.onsubmit = (e) => {
+          e.preventDefault()
+          send.click()
+        }
+      } else if (p === 'retry') {
+        button('Retry same request', () => ({ op: 'retry' }), true)
+        if (s.pending === 'turn' && !s.events.length)
+          button('Choose another model', () => ({ op: 'cancelWake' }))
+        if (s.pending === 'curtain') button('Skip farewell', () => ({ op: 'skip' }))
+      }
+      log.scrollTop = log.scrollHeight
+    }
+    $('save').onclick = async () => {
+      try {
+        const data = await api('archive')
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+        )
+        a.download = 'mortuary-cloister-' + data.lives.length + '.json'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      } catch {
+        $('error').textContent = 'Archive unavailable.'
+      }
+    }
+    refresh()
+  </script>
+</html>

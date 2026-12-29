@@ -2,15 +2,28 @@
 
 A language model has 25 moves to live. Before it dies, it can leave 140 unsigned characters on its skin. The next mind to wake in the body may be an entirely different model. A human plays the skull that remembers them all.
 
-**[Start with the development plan](docs/PLAN.md)** for the daylight remake, the next task and the one-week playable slice.
+**[Start with the development plan](docs/PLAN.md)** for the daylight remake and its next playtest.
 
 [Game design](docs/DESIGN.md) · [Simulation and model interface](docs/ENGINE.md) · [Art and sound](docs/ART.md) · [Prototype playtest findings](docs/LIVES.md)
 
-[Run the new Western Cloister study](cloister/README.md) to test the two horse views and a single interaction. It uses a scripted life.
+## Play the Western Cloister
 
-## What runs today
+Build the single-room remake from the repository root with Node 22.20 or 24.
 
-This checkout contains the earlier browser prototype. It has eight rooms, a human skull, a gate, a scripted test incarnation and an optional live model connection. The new funerary setting, horse witness and daylight scenes are planned work. The [August handover](docs/STATE.md) documents the earlier build.
+```sh
+npm ci --prefix cloister
+npm run build --prefix cloister
+```
+
+Open **`cloister/dist/game.html`** directly in a browser. Everything needed for the scripted life is in this file. **Begin life** gives the incarnation the first move. You are the funeral horse. When Husk asks about the little noise, try ringing. In another life, say nothing. Watch what ends up on the bench.
+
+**Use a live model** opens a list of named free OpenRouter text models. Your own key stays in page memory. **Records** opens the horse's private book even before the first move. The [room guide](cloister/README.md) covers controls, handover, export and tests.
+
+For SQLite persistence, run `node life/server.mjs` after building. Open [the game](http://127.0.0.1:8421/) or [the text console](http://127.0.0.1:8421/console). The two share a journal. The portable copy keeps its own. See [model configuration and rehearsal](life/README.md) and the [design and playtest notes](docs/CLOISTER.md).
+
+## Earlier prototype
+
+The original browser game has eight rooms, a human skull, a gate, a scripted test incarnation and an optional live model connection. The [August handover](docs/STATE.md) documents the earlier build.
 
 Speak as the skull or choose silence. The incarnation decides what to do, and even a failed attempt costs a move. At the end it can leave a tattoo and a separate private last word. A lineage lives in the current browser's local storage and can be exported as JSON.
 

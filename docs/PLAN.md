@@ -1,29 +1,25 @@
 # Mortuary · Development plan
 
-**26 December 2026 · Remake planning · First playable slice in seven days**
+**29 December 2026 · Western Cloister · One-room playable slice**
 
-A model wakes on a slab with someone else's advice written on its arms. It can spend its short life trying to leave, asking the horse questions, or investigating a noise under the floor. At the end it has 140 characters to tell the next occupant of the body whatever it thinks was worth knowing. The horse has been there for every life. A human plays the horse.
+A mind wakes beside a bench. Sometimes there is someone else’s handwriting on its arm. It can spend its short life leaving, asking the horse questions or investigating a small noise in the water. At the end it has 140 characters to tell the next occupant of the body whatever it thinks was worth knowing. The horse has been there for every life. A human plays the horse.
 
 **The first thing to prove is the handover.** Can we watch one model spend a scarce turn on something unexpected, see what it chooses to write, and then watch a different model decide what to make of it? A beautiful room and a working escape route alone won't tell us that.
 
 ## Where to resume
 
-| Status | Evidence or next move |
+Build [the Western Cloister](../cloister/README.md) with `npm ci --prefix cloister` and `npm run build --prefix cloister`. Open `cloister/dist/game.html` directly. The portable handoff is **Mortuary.html**. Keep it at the same path for an existing browser journal. In a new journal, begin with Husk. When it asks about the noise, type a reply and choose **Speak & ring**. This puts both voices, the sound and the visible action in one exchange. Stay silent through the bell experiment. Compare the inscription and the next awakening with [the recorded observations](CLOISTER.md).
+
+| Area | Current position |
 | --- | --- |
-| Working prototype | [Baseline at 3a64d0b](https://github.com/nastyasilavetra-dot/mortuary/tree/3a64d0b2eb6e199f610fa226690df07baa766316). Eight rooms, an outside scene, a scripted Husk, live OpenRouter path, life cycle and local lineage. The old cast and setting are being retired. |
-| Western Cloister II · 26 December | [Second room study](../cloister/README.md) in [PR 2](https://github.com/nastyasilavetra-dot/mortuary/pull/2). Revised the same room with a bare interior, painted stone, bone and linen, and a reverse over the incarnation's shoulder. [First version](https://github.com/nastyasilavetra-dot/mortuary/tree/75e5678e5bec9115737b70efac9ae80cd5866a26/cloister) retained for comparison. |
-| Checks | Original smoke test, two simulation tests and TypeScript build passed. Compared the fourth observation with both rendered views on desktop and portrait sizes. The cloth covers the bell. The hand, sleeve and wrap are provisional. |
-| Next | Review how much of the reach the shoulder should conceal. Then replace the six scripted moves with a text-only incarnation using the same resolver. The muffled bell is a test interaction. Horse locomotion remains undecided. |
-| Later | Connect the life cycle, test a second life, and expand objects and architecture only as the interactions call for them. The earlier four-room list is a pool of possibilities. |
+| Starting point | Local branch `work/cloister-presence` started at [56cc9dc](https://github.com/nastyasilavetra-dot/mortuary/tree/56cc9dc), the saved [pre-redesign snapshot](https://github.com/nastyasilavetra-dot/mortuary/tree/snapshot/cloister-live-before-ui-redesign) and [PR 3](https://github.com/nastyasilavetra-dot/mortuary/pull/3) head at review. [PR 1](https://github.com/nastyasilavetra-dot/mortuary/pull/1) and [PR 2](https://github.com/nastyasilavetra-dot/mortuary/pull/2) cover the plan and earlier studies. The [eight-room prototype](STATE.md) remains separate. |
+| Interface | A white reading column beside the court. The horse's words and bell sit to the right in red, the incarnation speaks on the left in blue and the action follows in black. Position, quotation marks, wording and weight also carry the distinction. Records uses the same arrangement. |
+| Room | Coral and blue with black shadows in hard daylight. A red sun and a stone hand above the stairs can be examined from any of the three places. The incarnation holds its gaze until the next choice. The long end of the cloth hangs from the fingers and falls differently when wet. The climb takes the figure through the opening. Both horse views work throughout. |
+| Handover | Save `cloister/2`, prompt 4, protocol 1. A pending prompt-3 request retries with the old wording. The most recent ten nonblank marks survive unsigned. The set-down pebble is a physical memory experiment. Full history and private farewells belong to the human. |
+| Evidence | 32 engine, room and route tests passed. All nine browser scenarios passed in Chrome, Firefox and WebKit. Checked 295 combinations of window size and state, both endings, the previous HTML's interrupted journal, a SQLite restart at farewell and the text layout without WebGL. The [playtests](CLOISTER.md) include paired five-move Nemotron openings with and without a question about the hand. |
+| Next | Observe a first-time witness. Can they tell who said what after a combined reply and ring, identify what the figure is looking at and notice a failed move? Check whether they discover Records, the live selector and the surviving pebble. Repeat the hand question with a different model. A personal browser key and a physical phone remain untested. |
 
-Read the relevant brief before picking up a task.
-
-- [Game design and world](DESIGN.md) owns the roles, rules, inheritance, places and unresolved design questions.
-- [Simulation and model interface](ENGINE.md) owns state, information boundaries, turn resolution, persistence and tests.
-- [Art, movement and sound](ART.md) owns the visual direction, camera, asset pipeline and scene checks.
-- [Thirteen lives](LIVES.md) records what happened in the prototype. [August handover](STATE.md) is historical. Its geometry notes are still useful.
-
-**How to read the briefs.** A decision is a constraint. A working choice is the proposed way to build this slice and can change with evidence. Examples give us things to test. They do not establish new lore, a compulsory puzzle or a production quota.
+Keep the next iteration in this room. The [design brief](DESIGN.md) owns roles and inheritance, [simulation](ENGINE.md) owns the protocol and [art and sound](ART.md) owns the views and the printed scene. [Thirteen lives](LIVES.md) records earlier prototype behaviour. The original August [handover](STATE.md) is historical.
 
 ## Decisions to carry into every task
 
@@ -33,21 +29,11 @@ Read the relevant brief before picking up a task.
 - Build an original funerary world. Begin in daylight. Use the moodboard freely as aesthetic direction. The old programmatic-only art restriction has been retired.
 - One week buys a small, responsive piece of that world. Budget for reuse of existing work. No additional paid services are required by the plan.
 
-## Seven-day build order
+## Build order
 
-Working schedule counted from implementation kickoff. Each row ends in something another person can run or inspect.
+The earlier [seven-day proposal](https://github.com/nastyasilavetra-dot/mortuary/blob/56cc9dc/docs/PLAN.md#seven-day-build-order) sketched multiple rooms. The current order is interface, spatial simulation, embodiment, first-room vocabulary, then systematic playtesting. A second room comes after that evidence. Recognition and witness testimony remain design questions. Neither is required to leave.
 
-| Day | Work and dependencies | Exit check |
-| --- | --- | --- |
-| D1 | Run the [baseline commands](../README.md#running-the-prototype). Agree on the [one-turn example](ENGINE.md#one-turn-from-both-sides). Build one daylight cloister shot with a moving body fragment, horse and bell. Use placeholders where necessary. | A scripted action wraps linen round a bell. The next observation, visible cloth and muffled strike agree. Capture a normal-size frame and the turn record. |
-| D2 | Connect the life loop to that scene. Implement the text path, one pinned model, speech and silence, a deliberate bell signal and the clock. Script a short test life too. | A text model acts in the scene. A failed attempt costs one move. Muting or skipping animation changes no outcome. |
-| D3 | Join the Chapel of Waking to the cloister. Add wake, decline, death, inscription, curtain call and a second awakening. Preserve export. | Two consecutive Husk lives demonstrate inheritance and isolation. A reload after death recovers the lineage. |
-| D4 | Write the [room interactions](DESIGN.md#one-week-geography), an optional way out, a recognition encounter and one irrelevant persistent detail. Add the other two locations only if the first pair works. | A direct departure and a life spent exploring can both end and pass on ink. Ignoring the encounter never blocks a successor. |
-| D5 | Compose final shots for the chosen rooms. Replace the most visible placeholders, check the hinge, add small gestures, a distinct damped sound, readable body details and text. | A first-time observer understands who acts, what changed and how to reply or be silent. Verify at play size with sound off as well. |
-| D6 | Run the [comparison sessions](#what-to-watch-in-playtests). Triage failed intents, missing world responses and misleading art. Test slow or failed inference. | Record concrete examples against the build and prompt version. Implement the highest-value missing interaction and add a regression case. |
-| D7 | Freeze content, exercise both endings and a successor, verify the offline Husk and live path, package the browser build and write the handover. | Another person can run the slice from the package and reproduce the checks below. Record untested cases explicitly. |
-
-**If time slips**, fold belongings into the chapel and defer the garden. Cut extra NPCs, new drift controls, detailed decoration and additional camera coverage before cutting the second life, a real detour or the text-only path. If live inference is unavailable, label the result a scripted preview and keep the live test open.
+The foundation supports a standalone browser build, a SQLite server, an offline script, model adapters and a [local rehearsal](../life/README.md#rehearse-a-turn). To compare held poses without a key, rehearse `examine the linen`, `look between the fingers`, `take the linen`, `go to the fountain` and `wet the linen`. Compare the two views in full motion and with still frames.
 
 ## What to watch in playtests
 
@@ -59,12 +45,14 @@ The original [playtest report](LIVES.md) found 57 unproductive turns in 209. Sep
 
 ## Slice acceptance
 
-- [ ] A new observer can identify the live model or scripted fallback, their own role, and what death passes on before the first move.
-- [ ] At least two connected places support a short route and an optional investigation. Both have visible consequences and equivalent textual evidence.
-- [ ] Time can expire or a life can leave. Both reach the final inscription and optional private last word. A fresh successor can act on or ignore what was written.
-- [ ] Tests cover charged failures, hidden knowledge, at least ten readable tattoos, persistence, and archive export. See [test cases](ENGINE.md#tests-to-add).
-- [ ] Inspect the same turn in a human view and a model observation. Verify a real text-only session in addition to the Husk.
-- [ ] The packaged slice uses original names, art and writing. It includes all static dependencies, no private credentials, and documented live inference requirements.
+| Check | Status |
+| --- | --- |
+| First-time reader can identify both roles, find a mind and explain inheritance | Screen and keyboard checks complete. Observe a new human next. |
+| Travel and an optional investigation in one room | All six routes checked. The stone and water change together. |
+| Departure, exhaustion, inscription, private word and successor | Exercised through the portable build and the local journal. |
+| Refusals, privacy, ten marks, interruption recovery, archive export | Covered by [engine](../life/test.mjs), [room](../cloister/test) and [browser](../cloister/checks/browser.mjs) checks. |
+| Human frame against a text-only request | Compared the stone hand, wet linen, water, gift and next awakening. Named free models received text through the connector in isolated runs. |
+| Portable package | Embeds static assets. A live mind requires a connection and key. Check the original [horse asset terms](ART.md#horse-study) before public distribution. |
 
 ## After the slice
 

@@ -2,7 +2,25 @@
 
 [Development plan](PLAN.md) · [Game design](DESIGN.md) · [Art and sound](ART.md)
 
-**Status.** The source map describes the running prototype. Everything below it is a proposed implementation contract for the slice. Names and payloads are illustrative. Preserve the behavioural tests when changing them.
+## Playable room · 29 December
+
+[Run the cloister](../cloister/README.md) or use the [local API and text console](../life/README.md). The rest of this brief describes the earlier build and proposals for later work.
+
+The [room](../life/room.ts) resolves one public attempt against the [state](../cloister/world.ts). A body is at the bench, by the fountain or at the foot of the stairs. The floor plan, paths and poses live in the renderer. Looking across the room never grants reach. The hand can carry at most one item. The linen has a location and a wetness flag. The pebble has one location. Bell damping and the ticking water are derived facts.
+
+The [life engine](../life/engine.ts) uses save version `cloister/2`, prompt 4 and protocol 1. The portable build keeps the same storage key, `mortuary-3d-cloister-2`. A pending prompt-3 request rebuilds the old wording on Retry. The first fresh signal tags the earlier moves with their prompt version and starts using the new description. Each new move records its exact observation and version. The eight-room prototype has its own journal.
+
+The model and the human account now share a description of the sky and the stone hand. Looking through the opening, pointing to the thumb and examining the sun each cost one move. Walking to the opening stops at the first tread. Walking through it or climbing the stairs ends this life. An unreachable touch spends the move and leaves the position alone. The resolver distinguishes the incarnation's own thumb from the monument.
+
+A new life begins with only its own empty history, the latest ten nonblank unsigned marks and the current physical scene. A pebble left on a surface remains there. A carried one resets under the water. No speaker names, private brief, earlier voices, model IDs or farewell enter the new play prompt.
+
+SAY and DO are the public protocol. INK and LAST are available only after an ending. One reply costs one move even if malformed, empty or refused. The compact history separates words, sound, attempted action and result. The current observation includes the latest consequence, repeated attempts and bodily warnings. See [the trial notes](CLOISTER.md) for the observations that led to these changes.
+
+The [adapters](../life/minds.ts) serve Husk and chat completions. The [server](../life/server.mjs) uses SQLite. The [portable game](../cloister/router.ts) uses a separate browser journal and can reach named free endpoints with a key held in page memory. A failed opening may be withdrawn via `cancelWake` only before any public turn. The original model stays pinned after that. The [rehearsal](../life/rehearse.mjs) substitutes terminal input and an in-memory journal without changing the normal horse controls.
+
+A human signal is durable before inference. Audio uses the state before the model answers. The [interface](../cloister/play.ts) shows the attempt, including a refusal, and presents its consequence with the resolved motion. Reloading rebuilds the pose directly. Motion, sound, reading and viewing preferences have no simulation authority.
+
+Native model tools, drift, room transitions and recognition remain open. The following source map refers to the original prototype.
 
 ## Source map
 
@@ -15,7 +33,7 @@
 | [lineage.js](../js/lineage.js) | Local storage, export, reset and all non-empty tattoos | Separate archived lives from the bounded view of the skin. |
 | [scene.js](../js/render/scene.js), [rooms.js](../js/render/rooms.js), [skull.js](../js/render/skull.js) | Three.js scenes, dither pass and canvas skull | Keep room entry, beats and mood. Pass resolved object changes to presentation without feeding animation state back into the rules. |
 
-The implemented build is plain JavaScript with a vendored Three.js r169. The proposed browser stack is TypeScript for the simulation and adapters, Three.js/WebGL with GLSL for the scene, Web Audio, and Blender to GLB for assets. Start at the observation and action boundary. Avoid making an all-at-once port a prerequisite for playing the first room. If a build step is added, document it in the README and bundle dependencies locally.
+The eight-room prototype uses plain JavaScript and a vendored Three.js r169. The Western Cloister uses TypeScript, Three.js r180, WebGL 2 with GLSL, Web Audio and a local GLB for the skull. Vite builds the room and the packer embeds its assets in a single HTML file. The [build instructions](../cloister/README.md) cover both browser modes.
 
 ## Smallest object model
 
